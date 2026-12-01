@@ -802,6 +802,7 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 .jj-hole.gone { transform: scale(0, .3); opacity: 0; transition: transform .35s ease-in, opacity .35s ease .1s; }
 /* 레오's paws on the rim (인사): they land one after the other, squeeze now and then, push down to climb out */
 .jj-paws { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; --pw: 60px; --dx: 84px; }
+.jj-paws { display: none; }   /* (2026-12-01) 손 그림이 어색하다는 의견: 레오는 손 없이 구멍에 앉아 인사해요 */
 .jj-paw { position: absolute; left: calc(var(--dx) * -1 - var(--pw) / 2); top: calc(var(--pw) * -.5); width: var(--pw); height: calc(var(--pw) * .7); box-sizing: border-box;
   border-radius: 50% 50% 44% 44% / 64% 64% 38% 38%; background: radial-gradient(circle at 42% 30%, #ffffff 0%, #f4f2f2 52%, #d9d4d4 100%); border: 1.5px solid rgba(90, 70, 70, .32);
   box-shadow: 0 3px 0 rgba(40, 25, 25, .16), 0 6px 10px rgba(40, 25, 25, .16); transform: translateY(-14px) scale(0); transform-origin: 50% 90%; transition: transform .34s cubic-bezier(.2, 1.7, .4, 1); }
@@ -1247,7 +1248,7 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 [data-s="bye"] button, [data-s="gal"] button, [data-s="gal"] input, [data-s="gal"] textarea, [data-s="gal"] canvas, [data-s="gal"] .ga-main { pointer-events: auto; }
 
 /* the light fading to evening when you press 종료 */
-.by-dusk { position: absolute; inset: -40px; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(64, 52, 108, .72) 0%, rgba(226, 122, 92, .5) 46%, rgba(255, 188, 120, .32) 70%, rgba(40, 30, 48, .55) 100%); mix-blend-mode: multiply; transition: opacity 2.6s ease; }
+.by-dusk { position: absolute; left: calc(var(--vl, 0px) - 40px); top: calc(var(--vt, 0px) - 40px); width: calc(var(--vw, 1440px) + 80px); height: calc(var(--vh, 900px) + 80px); pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(64, 52, 108, .72) 0%, rgba(226, 122, 92, .5) 46%, rgba(255, 188, 120, .32) 70%, rgba(40, 30, 48, .55) 100%); mix-blend-mode: multiply; transition: opacity 2.6s ease; }
 [data-s="bye"].ending .by-dusk { opacity: 1; }
 
 .by-back { position: absolute; left: 32px; top: 28px; display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0 20px 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .82); box-shadow: 0 8px 22px rgba(60, 50, 40, .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 17px/1 "Gowun Dodum", sans-serif; color: #4a2b20; cursor: pointer; outline: none; }
@@ -1484,7 +1485,12 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 
 /* ②③ the send card (base frame: a white card with the step label above it) */
 .ga-dim.fading { background: rgba(240, 233, 228, .3); transition: background .8s ease; }
-.ga-dim { position: absolute; inset: 0; z-index: 5; background: rgba(240, 233, 228, .55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: gaFade .3s ease; }
+/* (2026-12-01) the veil covers the whole window (a bit past its edges, so no edge of it is ever seen), and what is behind it is blurred itself:
+   a backdrop blur inside the scaled stage leaves part of it sharp in Chrome, and one bigger than the stage draws a shifted copy;
+   a veil the stage's size plus a 4000px shadow left a faint 1px line where the two met at a half pixel */
+.ga-dim { position: absolute; left: calc(var(--vl, 0px) - 40px); top: calc(var(--vt, 0px) - 40px); width: calc(var(--vw, 1440px) + 80px); height: calc(var(--vh, 900px) + 80px); z-index: 5; background: rgba(240, 233, 228, .55); animation: gaFade .3s ease; }
+[data-s="gal"]:has(> #ga-dim:not([hidden])) :is(#ga-page, #ga-door, .ga-place-btn, .ga-place-h),
+[data-s="gal"]:has(> #ga-cardm:not([hidden])) :is(#ga-page, #ga-door) { filter: blur(5px); }
 @keyframes gaFade { from { opacity: 0; } }
 .ga-modal { position: absolute; left: 460px; top: 150px; width: 520px; z-index: 6; }
 .ga-modal[hidden] { display: none; }
@@ -1635,7 +1641,10 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 .ga-fin-btns .ga-primary { margin-top: 4px; }
 
 /* 크게 보기 */
-.ga-view { position: absolute; inset: 0; z-index: 9; background: radial-gradient(ellipse at 38% 40%, #3a2f2b 0%, #1d1715 70%); color: #f4ede6; animation: gaFade .35s ease; }
+.ga-view { position: absolute; inset: 0; z-index: 9; color: #f4ede6; animation: gaFade .35s ease; }
+/* (the dark room fills the whole window, its light where it always was: 38% · 40% of the stage) */
+.ga-view::before { content: ""; position: absolute; z-index: -1; left: calc(var(--vl, 0px) - 40px); top: calc(var(--vt, 0px) - 40px); width: calc(var(--vw, 1440px) + 80px); height: calc(var(--vh, 900px) + 80px); pointer-events: none; background: radial-gradient(ellipse at calc(587px - var(--vl, 0px)) calc(400px - var(--vt, 0px)), #3a2f2b 0%, #1d1715 62%); }
+.jj-intro.jj-tall .ga-view::before { background: radial-gradient(ellipse at calc(207px - var(--vl, 0px)) calc(400px - var(--vt, 0px)), #3a2f2b 0%, #1d1715 62%); }
 .ga-view[hidden] { display: none; }
 .ga-v-stage { position: absolute; left: 90px; top: 70px; width: 820px; height: 760px; display: grid; place-items: center; }
 .ga-v-spot { position: absolute; left: 50%; top: -70px; width: 900px; height: 860px; translate: -50% 0; background: radial-gradient(ellipse at 50% 30%, rgba(255, 236, 196, .2) 0%, rgba(255, 236, 196, 0) 60%); pointer-events: none; }
@@ -1662,12 +1671,15 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 .ga-v-nav:hover { background: rgba(255, 255, 255, .2); }
 .ga-v-nav.prev { left: 26px; } .ga-v-nav.prev:hover { translate: -3px 0; }
 .ga-v-nav.next { left: 930px; } .ga-v-nav.next:hover { translate: 3px 0; }
-.ga-v-x { position: absolute; right: 28px; top: 26px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #f4ede6; cursor: pointer; display: grid; place-items: center; }
-.ga-v-x:hover { background: rgba(255, 255, 255, .2); }
+/* (2026-12-01) 닫기 is a light round button on the dark room: the icon set's brown X disappeared on the dark circle */
+.ga-v-x { position: absolute; right: 28px; top: 26px; width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgba(255, 252, 246, .94); color: #3b2a26; cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .7), 0 0 0 4px rgba(255, 255, 255, .12); transition: background .2s ease, scale .2s ease; }
+.ga-v-x svg.ic { color: #3b2a26; width: 24px; height: 24px; }
+.ga-v-x:hover { background: #fff; scale: 1.06; }
 .ga-v-nav:focus-visible, .ga-v-x:focus-visible, .ga-sh-bar button:focus-visible { outline: 3px solid #e9b443; outline-offset: 2px; }
 
 /* 전시 보기 */
-.ga-show { position: absolute; inset: 0; z-index: 10; background: #15110f; color: #f4ede6; animation: gaFade .5s ease; overflow: hidden; }
+.ga-show { position: absolute; inset: 0; z-index: 10; color: #f4ede6; animation: gaFade .5s ease; }
+.ga-show::before { content: ""; position: absolute; z-index: -1; left: calc(var(--vl, 0px) - 40px); top: calc(var(--vt, 0px) - 40px); width: calc(var(--vw, 1440px) + 80px); height: calc(var(--vh, 900px) + 80px); background: #15110f; pointer-events: none; }
 .ga-show[hidden] { display: none; }
 .ga-sh-beam { position: absolute; left: 50%; top: -80px; width: 1100px; height: 1000px; translate: -50% 0; background: conic-gradient(from 160deg at 50% 0%, rgba(255, 236, 196, 0) 0deg, rgba(255, 236, 196, .16) 18deg, rgba(255, 236, 196, .2) 20deg, rgba(255, 236, 196, .16) 22deg, rgba(255, 236, 196, 0) 40deg); pointer-events: none; }
 .ga-sh-fig { position: absolute; left: 50%; top: 92px; margin: 0; translate: -50% 0; display: flex; flex-direction: column; align-items: center; transition: opacity .7s ease; }
@@ -1821,7 +1833,8 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 .ga-bb-plaque i:last-child { width: 62%; }
 
 /* 카드: 집게로 집은 종이, 뒤집기 */
-.ga-cardm { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(240, 233, 228, .55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: gaFade .3s ease; }
+.ga-cardm { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; animation: gaFade .3s ease; }
+.ga-cardm::before { content: ""; position: absolute; z-index: -1; left: calc(var(--vl, 0px) - 40px); top: calc(var(--vt, 0px) - 40px); width: calc(var(--vw, 1440px) + 80px); height: calc(var(--vh, 900px) + 80px); background: rgba(240, 233, 228, .55); pointer-events: none; }
 .ga-cardm[hidden] { display: none; }
 .ga-cm-panel { position: relative; width: 700px; height: 500px; border-radius: 30px; background: #fffdfb; box-shadow: 0 30px 60px -30px rgba(60, 40, 30, .5); display: grid; place-items: center; }
 .ga-cm-x { position: absolute; right: 22px; top: 20px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: #2f2a27; cursor: pointer; display: grid; place-items: center; }
@@ -1870,14 +1883,15 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 .ga-scene .ga-sc-fly { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .ga-scene .ga-sc-done { pointer-events: auto; }
 /* 비행기: the sky-blue arch on the right, the warm room of 감정의 미술관 inside */
-.ga-arch { position: absolute; left: 960px; top: 120px; width: 380px; height: 560px; border-radius: 190px 190px 18px 18px; background: #bcd5d8; box-shadow: 0 30px 50px -30px rgba(40, 70, 80, .5); animation: gaArch .8s cubic-bezier(.2, 1, .3, 1); }
+/* (2026-12-01) 감정의 미술관 문은 가운데: the window sits high enough that the picture that lands in it stays above the card */
+.ga-arch { position: absolute; left: 530px; top: 90px; width: 380px; height: 560px; border-radius: 190px 190px 18px 18px; background: #bcd5d8; box-shadow: 0 30px 50px -30px rgba(40, 70, 80, .5); animation: gaArch .8s cubic-bezier(.2, 1, .3, 1); }
 @keyframes gaArch { from { opacity: 0; translate: 40px 0; } }
-.ga-arch-in { position: absolute; left: 26px; right: 26px; top: 26px; height: 300px; border-radius: 170px 170px 8px 8px; background: radial-gradient(ellipse at 50% 30%, #fff4d6, #f6dc9e 70%, #eccb82); overflow: hidden; }
+.ga-arch-in { position: absolute; left: 26px; right: 26px; top: 26px; height: 260px; border-radius: 170px 170px 8px 8px; background: radial-gradient(ellipse at 50% 30%, #fff4d6, #f6dc9e 70%, #eccb82); overflow: hidden; }
 .ga-arch-wall { position: absolute; left: 10%; right: 10%; top: 26%; bottom: 8%; }
 .ga-arch-wall i { position: absolute; width: 22%; aspect-ratio: 1; background: #fffdf8; box-shadow: 0 0 0 3px #d7b98a, 0 6px 8px -4px rgba(120, 80, 30, .4); }
 .ga-arch-wall i.me { left: 39% !important; top: 30% !important; width: 26%; z-index: 2; box-shadow: 0 0 0 3px #f2a65a, 0 0 18px 4px rgba(255, 220, 140, .9); animation: gaLand .9s cubic-bezier(.2, 1.4, .4, 1); }
 .ga-arch-wall i.me img { width: 100%; height: 100%; object-fit: contain; }
-.ga-arch-t { position: absolute; left: 0; right: 0; top: 338px; margin: 0; text-align: center; font: 700 17px/1 var(--fgf, sans-serif); color: #e07a3a; }
+.ga-arch-t { position: absolute; left: 0; right: 0; top: 300px; margin: 0; text-align: center; font: 700 17px/1 var(--fgf, sans-serif); color: #e07a3a; }
 .ga-plane { position: absolute; left: -40px; top: -27px; width: 80px; height: 54px; opacity: 0; filter: drop-shadow(0 8px 8px rgba(40, 50, 60, .25)); will-change: transform; }
 .ga-plane svg { width: 100%; height: 100%; }
 .ga-plane.main { width: 120px; height: 80px; left: -60px; top: -40px; }
@@ -1976,7 +1990,9 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 .jj-intro.jj-tall .ga-wv-sun { width: 140px; height: 140px; margin: -104px 0 0 -70px; }
 .jj-intro.jj-tall .ga-wv-sand { left: -80px; width: 300px; }
 @media (prefers-reduced-motion: reduce) { :is(.ga-lt-cloud, .ga-wv-band, .ga-wv-glint i, .ga-wv-bird) { animation: none !important; } }
-.jj-intro.jj-tall .ga-arch { left: 40px; top: 90px; width: 350px; height: 520px; }
+.jj-intro.jj-tall .ga-arch { left: 45px; top: 90px; width: 350px; height: 520px; }
+.jj-intro.jj-tall .ga-arch-in { height: 300px; }
+.jj-intro.jj-tall .ga-arch-t { top: 338px; }
 .jj-intro.jj-tall .ga-night { left: 8px; top: 8px; width: 424px; height: 884px; border-radius: 26px; }
 .jj-intro.jj-tall .ga-cm-panel { width: 404px; height: 560px; }
 .jj-intro.jj-tall .ga-cm-flip { width: 320px; height: 340px; margin-top: -40px; }
@@ -1985,9 +2001,9 @@ body.mp .pad.naming .pad-stage.peel { opacity: 1; filter: none; }
 /* =====================================================================
    감정 보낼 수 있는 곳 (학교 정문의 파란 팻말) — 나만의 미술관과 따로인 보내기 자리 (2026-11-24)
    ===================================================================== */
-.ga-place { position: absolute; inset: 0; z-index: 4; overflow: hidden; animation: gaFade .45s ease; }
+.ga-place { position: absolute; inset: 0; z-index: 4; animation: gaFade .45s ease; }   /* (no clipping: its blurred school reaches the window's edges) */
 .ga-place[hidden] { display: none; }
-.ga-place-bg { position: absolute; inset: -24px; background: #cfe3ef url("assets/jj-gate.webp") center / cover no-repeat; filter: blur(7px) saturate(.92); }
+.ga-place-bg { position: absolute; left: calc(var(--vl, 0px) - 24px); top: calc(var(--vt, 0px) - 24px); width: calc(var(--vw, 1440px) + 48px); height: calc(var(--vh, 900px) + 48px); background: #cfe3ef url("assets/jj-gate.webp") center / cover no-repeat; filter: blur(7px) saturate(.92); }
 .ga-place-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(246, 250, 252, .35), rgba(250, 244, 236, .55)); }
 .ga-place-h { position: absolute; left: 50%; top: 26px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .ga-place-h b { display: inline-flex; align-items: center; gap: 10px; padding: 12px 26px; border-radius: 16px; background: linear-gradient(180deg, #7dbbd9, #5d9fc2); color: #fff; font: 800 22px/1 var(--fgf, sans-serif); letter-spacing: -.01em; box-shadow: 0 10px 22px -12px rgba(30, 80, 110, .7), inset 0 -3px 0 rgba(0, 0, 0, .12); }
@@ -3460,7 +3476,9 @@ body.mp.tut-over .mp-layer :is(.mp-fchip, .sp) { display: none !important; }
 /* ---------------- 메뉴 ▸ UI 크기: one factor (--ui, jjw.js) zooms the HUD's own boxes and the words over people's heads ---------------- */
 body.mp :is(.mp-top, .mp-status, .mp-tbar, .mp-people, .mp-logwrap, .mp-bottom, .mp-help, .mp-acts, .mp-acts-mini, .mp-jump, .mp-flash, .mp-gal) { zoom: var(--ui, 1); }
 body.mp .mp-layer .mp-tag > :is(.mp-say, .mp-name), body.mp .mp-layer .jjw-say > * { zoom: var(--ui, 1); }
-body.mp .mp-menu-list .mp-seg button.wide { width: auto; padding: 0 10px; }
+body.mp .mp-menu-list .mp-seg button.wide { width: auto; padding: 0 10px; white-space: nowrap; }
+/* (2026-12-01) the open row is as wide as its buttons: '더 크게' was cut off by a box only as wide as the room under its button */
+body.mp .mp-menu-list .mp-mset.open .mp-seg { width: max-content; }
 body.mp .mp-status { transition: opacity .18s ease; }
 body.mp .mp-status.under-menu { opacity: 0; pointer-events: none; }
 
@@ -3622,6 +3640,84 @@ body.mp .mp-sos-card { width: min(460px, 100%); }
 body.mp .mp-sos .mp-reset-acts { justify-items: end; }
 body.mp .mp-sos .mp-rb.ghost { padding: 10px 18px; }
 body.mp .mp-menu-list #mp-menu-help svg { color: #d4605a; }
+
+/* =====================================================================
+   (2026-12-01) 그림판 도구: 교실 칠판처럼 아이콘만 있는 얇은 띠, 팔레트를 누르면 색 · 굵기 판 (어디서든 그려요처럼)
+   - the names stay as tooltips and for screen readers; 색 · 굵기 is one panel beside the palette (pad2.js palShow)
+   ===================================================================== */
+/* (the thin column is for wider windows; a phone keeps its own one-column sheet from mp-theme.css, the tools a strip under the paper) */
+@media (min-width: 761px) {
+  body.mp .pad-sheet { grid-template-columns: 68px minmax(0, 1fr) 336px; }
+  body.mp .pad-tools { width: 68px; align-self: center; padding: 10px; gap: 4px; }
+  body.mp .pad2-x { flex-direction: column; gap: 4px; }
+  body.mp .pad-sep { width: 34px; }
+}
+@media (max-width: 1180px) and (min-width: 761px) { body.mp .pad-sheet { grid-template-columns: 68px minmax(0, 1fr) 280px; } }
+body.mp .pad-brushes button, body.mp .pad-hist .ib, body.mp .pad-palb { width: 48px; height: 44px; gap: 0; }
+body.mp .pad-brushes button span, body.mp .pad-hist .ib span, body.mp .pad-palb span { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.mp .pad2-x .ib { width: 48px; height: 44px; border-radius: 13px; }
+body.mp .pad2-x .ib svg { width: 21px; height: 21px; }
+body.mp .pad2-x .ib .br-demo { width: 24px; height: 24px; }
+/* the palette: its wells are the colour you draw with */
+body.mp .pad-palb { position: relative; flex: none; padding: 0; border: 0; border-radius: 13px; background: transparent; color: #573232; cursor: pointer; display: grid; place-items: center; transition: background-color .15s, transform .3s var(--spring); }
+body.mp .pad-palb:hover { background: rgba(236, 218, 196, .5); }
+body.mp .pad-palb:active { transform: translateY(2px); transition-duration: 40ms; }
+body.mp .pad-palb[aria-expanded="true"] { background: var(--fg-peach); box-shadow: inset 0 0 0 2px var(--fg-peach-b); }
+body.mp .pad-palb:focus-visible { outline: 3px solid var(--fg-peach-b); outline-offset: 2px; }
+/* 색 · 굵기 판 */
+body.mp .pad-palp { position: absolute; left: 0; top: 0; z-index: 6; width: 284px; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 18px; isolation: isolate; animation: sp-pop .26s var(--spring); }
+body.mp .pad-palp[hidden] { display: none; }
+body.mp .pad-palp::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; pointer-events: none; border-radius: inherit;
+  border: 3px solid #ecdac4; background: linear-gradient(180deg, rgba(102, 102, 102, 0) 25%, rgba(157, 124, 106, .2) 100%), rgba(253, 248, 240, .98);
+  filter: url(#fg-rough) drop-shadow(0 8px 12px rgba(74, 43, 32, .22));
+}
+body.mp .pad-palp-h { margin: 0 2px 10px; font: 600 13.5px/1 var(--fgf); color: var(--fg-ink2); }
+body.mp .pad-palp .pad-colors { display: grid; grid-template-columns: repeat(7, 28px); gap: 9px; justify-content: start; margin: 0 0 16px; padding: 0; }
+body.mp .pad-palp .pc { width: 28px; height: 28px; }
+body.mp .pad-palp .pad-size { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0; cursor: default; }
+body.mp .pad-palp .pad-szl, body.mp .pad-palp .pad-keys { display: none; }
+body.mp .pad-palp .pad-size i { flex: none; border-radius: 50%; background: #4a2b20; }
+body.mp .pad-palp .pad-size .lo { width: 5px; height: 5px; }
+body.mp .pad-palp .pad-size .hi { width: 20px; height: 20px; }
+body.mp .pad-palp .pad-size input { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; width: auto; height: 24px; margin: 0; background: transparent; cursor: pointer; }
+/* (the wedge is a picture, not a clip: a clip would cut the knob too) */
+body.mp .pad-palp .pad-size input::-webkit-slider-runnable-track { height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 14' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23f3c9a0'/%3E%3Cstop offset='1' stop-color='%23e39a5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='0,6 100,0 100,14 0,8' fill='url(%23g)'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+body.mp .pad-palp .pad-size input::-moz-range-track { height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 14' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23f3c9a0'/%3E%3Cstop offset='1' stop-color='%23e39a5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='0,6 100,0 100,14 0,8' fill='url(%23g)'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+body.mp .pad-palp .pad-size input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 20px; height: 20px; margin-top: -3px; border-radius: 50%; background: #fff; border: 3px solid #4a2b20; box-shadow: 0 2px 4px rgba(74, 43, 32, .25); }
+body.mp .pad-palp .pad-size input::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid #4a2b20; }
+body.mp .pad-palp .pad-size input:focus-visible { outline: 3px solid var(--fg-peach-b); outline-offset: 3px; border-radius: 8px; }
+body.mp .pad-palp .pad-dotwrap { order: 9; flex: none; width: 44px; height: 44px; margin-left: 4px; background: #fff; box-shadow: inset 0 0 0 2px #ecdac4; }
+/* phones: the tools are a strip under the paper, the panel opens above it */
+@media (max-width: 760px) {
+  body.mp .pad-tools { gap: 4px; }
+  body.mp .pad2-x { flex-direction: row; gap: 4px; }
+  body.mp .pad-sep { width: 2px; height: 36px; }
+  body.mp .pad-palp { width: min(284px, calc(100vw - 32px)); }
+  body.mp .pad-palb { order: -1; }   /* (the strip scrolls sideways: colours come first, so they are never out of sight) */
+}
+
+/* (2026-12-01) 좋아요를 누르면: 그림 위로 큰 하트가 톡, 버튼에서 작은 하트들이 둥실 (인스타그램 · 유튜브처럼), 누른 그림은 버튼이 분홍으로 남아요 */
+.mp-view-img { position: relative; }
+.mp-view-img img { cursor: pointer; }
+.mp-heartpop { position: absolute; left: 50%; top: 50%; width: 132px; height: 121px; margin: -60px 0 0 -66px; pointer-events: none; z-index: 2;
+  filter: drop-shadow(0 8px 16px rgba(196, 40, 84, .45)); animation: mpHeartPop 1.05s cubic-bezier(.2, 1, .3, 1) forwards; }
+.mp-heartpop svg, .mp-heartfly svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mp-heartpop path { fill: #f2557f; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
+@keyframes mpHeartPop {
+  0% { transform: scale(0); opacity: 1; } 14% { transform: scale(1.22); } 26% { transform: scale(.92); } 38% { transform: scale(1.06); }
+  52% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-34px) scale(1.08); opacity: 0; }
+}
+body.mp .mp-vb.heart { position: relative; overflow: visible; }
+.mp-heartfly { position: absolute; left: 22px; top: 8px; width: 16px; height: 15px; pointer-events: none; opacity: 0; animation: mpHeartFly 1.1s ease-out var(--d, 0ms) forwards; }
+.mp-heartfly path { fill: #f2557f; }
+@keyframes mpHeartFly { 0% { opacity: 0; transform: translate(0, 0) scale(calc(var(--s, 1) * .6)); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0px), -78px) scale(var(--s, 1)); } }
+body.mp .mp-vb.heart.liked { --fg-bg: #f26b93; --fg-b: #e0507b; color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .mp-heartpop { animation: mpHeartFade .9s ease forwards; }
+  .mp-heartfly { display: none; }
+  @keyframes mpHeartFade { 0%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+}
 
 /* =====================================================================
    그리기 자리 화면 (surf.js): 자리마다 다르게 생긴 화면
@@ -4838,6 +4934,10 @@ window.ICON = (n, s = 24, c = '') => `<svg class="ic ic-${n}${c ? ' ' + c : ''}"
     U = Math.min(VW / D.W, VH / D.H); OX = (VW - D.W * U) / 2; OY = (VH - D.H * U) / 2;
     stage.style.width = D.W + 'px'; stage.style.height = D.H + 'px';
     stage.style.transform = `translate(${OX.toFixed(2)}px, ${OY.toFixed(2)}px) scale(${U.toFixed(5)})`;
+    // the whole window in stage units: full-screen layers inside the stage (어스름, 흐린 학교, 어두운 전시실) reach the window's edges
+    // through these, so a window wider or taller than the stage shows no seam at the sides (2026-12-01)
+    root.style.setProperty('--vl', (-OX / U).toFixed(1) + 'px'); root.style.setProperty('--vt', (-OY / U).toFixed(1) + 'px');
+    root.style.setProperty('--vw', (VW / U).toFixed(1) + 'px'); root.style.setProperty('--vh', (VH / U).toFixed(1) + 'px');
     root.classList.toggle('jj-tall', nl === 'tall');
     const changed = nl !== lay; lay = nl;
     sizeFx();
@@ -5787,15 +5887,23 @@ ${said}
     P.push(`<path d="M47 114 L30 171 Q28.5 180 36 180.5 Q42 181 43 174 L56 128 Z" fill="${sk}"/>`);
     arm(`<path d="M113 114 L130 171 Q131.5 180 124 180.5 Q118 181 117 174 L104 128 Z" fill="${sk}"/>`);
     const armAt = P.length;
+    // 팔토시 (the PDF's pink arm warmers, 2026-12-01): a band on each forearm, the same pink whatever colour the clothes are,
+    // so it neither disappears into a coloured tee nor turns into a sleeve on a white one. t: 0 at the shoulder, 1 at the hand
+    const band = (t1, t2, right) => {
+      const o = t => [47 - 17 * t - 1.2, 114 + 57 * t], i = t => [56 - 13 * t + 1.2, 128 + 46 * t];
+      const f = q => (right ? [160 - q[0], q[1]] : q).map(v => v.toFixed(1)).join(' ');
+      return `M${f(o(t1))} L${f(o(t2))} L${f(i(t2))} L${f(i(t1))} Z`;
+    };
+    const toshi = (t1, t2) => { P.push(`<path d="${band(t1, t2, false)}" fill="#F6B9E1"/>`); arm(`<path d="${band(t1, t2, true)}" fill="#F6B9E1"/>`); };
     const clownC = cc || CLOWN, dotC = lightC(clownC) ? CLOWN : '#FFFFFF';
     const pants = cl === 'suit' ? (cc || '#2C2828') : cl === 'clown' ? clownC : '#4E75B3';
     P.push(`<path d="M44 182 L116 182 L116.5 222 Q116.5 227 112 227 L86 227 L84.5 207 L75.5 207 L74 227 L48 227 Q43.5 227 43.5 222 Z" fill="${pants}"/>`);
     if (cl === 'clown') P.push([[54, 197], [70, 214], [91, 199], [106, 215], [62, 189], [99, 189]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="${dotC}"/>`).join(''));
     P.push(`<rect x="71" y="100" width="18" height="12" fill="${sk}"/><path d="M60 106 L100 106 L80 140 Z" fill="${sk}"/>`);
     if (cl !== 'shirt' && cl !== 'suit' && cl !== 'clown') P.push(`<path d="M45 112 Q50 106 62 106 L80 140 L98 106 Q110 106 115 112 L118.5 186 L41.5 186 Z" fill="${cc && cl !== 'apron' ? cc : tp}"/>`);
-    if (cl === 'tee' || cl === 'apron') { const sl = cc && cl === 'tee' ? shade(cc, 0.86) : '#F6B9E1'; P.push(`<path d="M46 112 L38 140 L50 144.5 L58 121 Z" fill="${sl}"/>`); arm(`<path d="M114 112 L122 140 L110 144.5 L102 121 Z" fill="${sl}"/>`); }
+    if (cl === 'tee' || cl === 'apron') { const sl = cc && cl === 'tee' ? shade(cc, 0.92) : '#F1F1F1'; P.push(`<path d="M46 112 L38 140 L50 144.5 L58 121 Z" fill="${sl}"/>`); arm(`<path d="M114 112 L122 140 L110 144.5 L102 121 Z" fill="${sl}"/>`); toshi(0.52, 0.86); }
     if (cl === 'apron') P.push(`<path d="M63 107 L63 134 M97 107 L97 134" stroke="${cc ? shade(cc, 0.85) : '#3E1617'}" stroke-width="4"/><rect x="54" y="132" width="52" height="68" rx="2" fill="${cc || '#461B1C'}"/><circle cx="98" cy="150" r="2.2" fill="#F2D23C"/><circle cx="94" cy="155" r="2" fill="#3CC5C5"/><circle cx="101" cy="156" r="2" fill="#E6493A"/>`);
-    if (cl === 'shirt') { const sh = cc || '#EE8752', sl = cc ? shade(cc, 0.92) : '#E27A45'; P.push(`<path d="M44 112 Q50 106 66 106 L80 128 L94 106 Q110 106 116 112 L118.5 186 L41.5 186 Z" fill="${sh}"/><path d="M46 112 L33 146 L47 151 L58 122 Z" fill="${sl}"/>`); arm(`<path d="M114 112 L127 146 L113 151 L102 122 Z" fill="${sl}"/>`); }
+    if (cl === 'shirt') { const sh = cc || '#EE8752', sl = cc ? shade(cc, 0.92) : '#E27A45'; P.push(`<path d="M44 112 Q50 106 66 106 L80 128 L94 106 Q110 106 116 112 L118.5 186 L41.5 186 Z" fill="${sh}"/><path d="M46 112 L33 146 L47 151 L58 122 Z" fill="${sl}"/>`); arm(`<path d="M114 112 L127 146 L113 151 L102 122 Z" fill="${sl}"/>`); toshi(0.66, 0.92); }
     if (cl === 'suit') {
       const su = cc || '#2C2828', la = cc ? shade(cc, 0.72) : '#1D1A1A';
       arm(`<path d="M114 112 L129 166 L116 171 L102 124 Z" fill="${su}"/>`);
@@ -7142,7 +7250,7 @@ ${said}
       await wait(calm() ? 20 : 500); alive(k);
       if (plane) {
         // three planes from 레오's hands to the window; the middle one carries the picture
-        const J = GAL_JJ[lay], from = [jj.x + 30, jj.topY() + 40], to = lay === 'tall' ? [250, 250] : [1150, 360];
+        const J = GAL_JJ[lay], from = [jj.x + 30, jj.topY() + 40], to = lay === 'tall' ? [220, 250] : [720, 280];   // (the window of 감정의 미술관, in the middle since 2026-12-01)
         const fl = [0, 1, 2].map(i => { const e = document.createElement('div'); e.className = 'ga-plane' + (i === 1 ? ' main' : ''); e.innerHTML = PLANE_SVG + (i === 1 ? `<span class="ga-plane-pic">${img(w.thumb, '')}</span>` : ''); flyL.appendChild(e); return e; });
         const paths = [
           [from, [from[0] + 220, from[1] - 330], [to[0] - 420, to[1] - 160], [to[0] - 60, to[1] + 40]],
@@ -10296,6 +10404,37 @@ function makeDrawPad2(hooks) {
   const custom = $('pad-custom');
   pal.appendChild(custom.parentElement);
   custom.addEventListener('input', () => setColor(custom.value));
+  /* (2026-12-01) a slim toolbar like the 교실 칠판 (icons only, the names as tooltips), and 색 · 굵기 in one panel that the
+     palette opens, the way 어디서든 그려요 has it: the swatches, then 굵기 as a wedge from thin to thick */
+  const palBtn = document.createElement('button'); palBtn.type = 'button'; palBtn.className = 'pad-palb'; palBtn.id = 'pad-palb';
+  palBtn.title = '색 · 굵기'; palBtn.setAttribute('aria-expanded', 'false'); palBtn.setAttribute('aria-controls', 'pad-palp');
+  palBtn.innerHTML = (typeof ICON === 'function' && window.__IC && window.__IC.palette_wells ? ICON('palette', 26).replace('</svg>', window.__IC.palette_wells + '</svg>') : '') + '<span>색 · 굵기</span>';
+  const palPop = document.createElement('div'); palPop.className = 'pad-palp'; palPop.id = 'pad-palp'; palPop.hidden = true;
+  palPop.setAttribute('role', 'group'); palPop.setAttribute('aria-label', '색과 굵기');
+  const szLabel = root.querySelector('.pad-size'), szIn = $('pad-size');
+  { const lo = document.createElement('i'), hi = document.createElement('i'); lo.className = 'lo'; hi.className = 'hi'; lo.setAttribute('aria-hidden', 'true'); hi.setAttribute('aria-hidden', 'true'); szIn.before(lo); szIn.after(hi); }
+  palPop.innerHTML = '<p class="pad-palp-h">색</p>'; palPop.appendChild(pal);
+  palPop.insertAdjacentHTML('beforeend', '<p class="pad-palp-h">굵기</p>'); palPop.appendChild(szLabel);
+  for (const sep of [...root.querySelectorAll('.pad-tools > .pad-sep')].slice(2)) sep.remove();   // (the colours and the size went into the panel)
+  root.querySelector('.pad-tools').appendChild(palBtn);
+  (root.querySelector('.pad-sheet') || root).appendChild(palPop);
+  // beside the palette (its foot level with the button's), or above it when the tools are a strip along the bottom (phones)
+  function palPlace() {
+    const host = palPop.offsetParent || root, hr = host.getBoundingClientRect(), br = palBtn.getBoundingClientRect(), pw = palPop.offsetWidth, ph = palPop.offsetHeight;
+    const tb = palBtn.parentElement.getBoundingClientRect(), strip = tb.width > tb.height;
+    const x = strip ? br.left + br.width / 2 - pw / 2 - hr.left : br.right - hr.left + 14, y = strip ? br.top - hr.top - ph - 12 : br.bottom - hr.top - ph;
+    palPop.style.left = Math.max(8, Math.min(hr.width - pw - 8, x)).toFixed(0) + 'px';
+    palPop.style.top = Math.max(8, Math.min(hr.height - ph - 8, y)).toFixed(0) + 'px';
+  }
+  function palShow(on) {
+    palPop.hidden = !on; palBtn.setAttribute('aria-expanded', String(on));
+    if (on) palPlace();
+  }
+  palBtn.addEventListener('click', () => palShow(palPop.hidden));
+  root.addEventListener('pointerdown', e => { if (!palPop.hidden && !e.target.closest('.pad-palp, .pad-palb')) palShow(false); }, true);
+  pal.addEventListener('click', e => { if (e.target.closest('.pc:not(.custom)')) setTimeout(() => palShow(false), 120); });
+  toolBtns.forEach(b => { if (!b.title) b.title = b.textContent.trim(); });
+  for (const b of root.querySelectorAll('.pad-hist .ib')) if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.textContent.trim());
   function sync() {
     toolBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === 'eraser' ? st.eraser : !st.eraser && st.style === b.dataset.tool)));
     colorBtns.forEach(b => b.setAttribute('aria-pressed', String(!st.eraser && b.dataset.col === st.color)));
@@ -10305,6 +10444,7 @@ function makeDrawPad2(hooks) {
     $('pad-size').value = String(Math.round(st.size));
     const d = $('pad-dot'), w = Math.max(3, Math.min(42, BR.widthOf({ size: st.size, style: st.style, eraser: st.eraser }) * (kScreen() || 0.6)));
     d.style.width = d.style.height = w + 'px'; d.style.background = st.eraser ? '#fff' : st.color; d.style.opacity = st.eraser ? 1 : Math.max(0.35, BR.STYLES[st.style].a);
+    palBtn.style.setProperty('--c', st.eraser ? '#fdf8f0' : st.color); palPop.style.setProperty('--c', st.eraser ? '#9a9aa4' : st.color);
   }
   function setColor(c) { st.color = c; st.eraser = false; sync(); }
   toolBtns.forEach(b => b.addEventListener('click', () => { const t = b.dataset.tool; if (t === 'eraser') { st.eraser = !st.eraser; if (st.eraser) st.tool = 'free'; } else { st.style = t; st.eraser = false; } sync(); }));
@@ -10504,7 +10644,7 @@ Draw it again as ${how}.
     if (mod && k === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redoFn(); else undo(); return; }
     if (mod && k === 'KeyY') { e.preventDefault(); redoFn(); return; }
     if (mod || e.altKey) return;
-    if (k === 'Escape') { e.preventDefault(); if (peeled) unpeel(); else close(true); return; }
+    if (k === 'Escape') { e.preventDefault(); if (!palPop.hidden) palShow(false); else if (peeled) unpeel(); else close(true); return; }
     if (peeled) return;
     const styles = ['pencil', 'pen', 'marker', 'water'], dm = /^Digit([1-4])$/.exec(k);
     const keys = {
@@ -10555,7 +10695,7 @@ Draw it again as ${how}.
     if (o.color) st.color = o.color;
     if (o.tool && BR.STYLES[o.tool]) st.style = o.tool;
     st.eraser = false; hintEl.innerHTML = HINT; hintEl.classList.remove('lit');
-    renderAll();
+    renderAll(); sync();
     root.hidden = false; document.body.classList.add('drawing');
     requestAnimationFrame(() => { root.classList.add('open'); fit(); });
   }
@@ -10563,7 +10703,7 @@ Draw it again as ${how}.
     if (!isOpen) return;
     aiReset();
     ring.close(); end(false);
-    isOpen = false; peeled = false; root.classList.remove('open', 'naming'); stage.classList.remove('peel'); document.body.classList.remove('drawing');
+    isOpen = false; peeled = false; root.classList.remove('open', 'naming'); stage.classList.remove('peel'); document.body.classList.remove('drawing'); palShow(false);
     setTimeout(() => { if (!isOpen) root.hidden = true; }, 220);
     if (cancelled && hooks.onCancel) hooks.onCancel(strokes.length);
   }
@@ -18640,7 +18780,8 @@ function cmpRoof(R, YA, MAT) {
     const clownC = CC || '#E5483B';
     const topHex = O.top || (CC && cl !== 'apron' ? CC : cl === 'shirt' ? '#EE8752' : cl === 'suit' ? '#2C2828' : cl === 'clown' ? clownC : cl === 'uniform' ? '#34466E' : cl === 'coat' ? '#F4F2EC' : '#F3F2EF');
     const TOP = L_(topHex), PANTS = L_(O.pants || (cl === 'suit' ? (CC || '#2C2828') : cl === 'clown' ? clownC : school ? '#4A4F5C' : '#4E75B3'));
-    const sleeve = O.sleeve || (cl === 'tee' || cl === 'apron' ? [CC && cl === 'tee' ? shade(CC, 0.86) : '#F6B9E1', 0.2] : cl === 'shirt' ? [CC ? shade(CC, 0.92) : '#E27A45', 0.25] : cl === 'suit' ? [CC || '#2C2828', 0.4] : cl === 'clown' ? [clownC, 0.44] : school ? [topHex, 0.42] : null);
+    // (2026-12-01) a tee's short sleeves are the tee's own colour; the pink is 팔토시 on the forearms (below), as the 꾸미기 drawing has it
+    const sleeve = O.sleeve || (cl === 'tee' || cl === 'apron' ? [CC && cl === 'tee' ? shade(CC, 0.92) : '#F1F1F1', 0.2] : cl === 'shirt' ? [CC ? shade(CC, 0.92) : '#E27A45', 0.25] : cl === 'suit' ? [CC || '#2C2828', 0.4] : cl === 'clown' ? [clownC, 0.44] : school ? [topHex, 0.42] : null);
     const yaw = new Node({});
     { const g = new Geo(); g.add(cyl(0.21, 0.21, 0.012, 24), T([0, 0.012, 0]), L_(X ? topHex : kidColor(L))); new Node({ mesh: R.mesh(g), mat: discMat, parent: yaw, cast: false }); }
     const root = new Node({ parent: yaw, s: [sc, sc, sc] });
@@ -18716,6 +18857,7 @@ function cmpRoof(R, YA, MAT) {
       const g = new Geo(), along = len => [s * Math.sin(TILT) * len / 2, -Math.cos(TILT) * len / 2, 0], rz = [0, 0, s * TILT];
       g.add(capsule(0.056, AL - 0.112, 12, 4), T(along(AL), rz), SKIN);
       if (sleeve) g.add(capsule(0.067, sleeve[1] - 0.06, 12, 4), T(along(sleeve[1]), rz), L_(sleeve[0]));
+      if (!X && (cl === 'tee' || cl === 'apron' || cl === 'shirt')) g.add(capsule(0.063, 0.07, 12, 4), T(along(0.66), rz), L_('#F6B9E1'));   // 팔토시
       return R.mesh(g);
     };
     const arms = [-1, 1].map(s => new Node({ mesh: armMesh(s), mat: MAT, parent: upper, p: [s * 0.27, SH_Y, 0], r: [0.04, 0, s * 0.09] }));
@@ -19945,7 +20087,7 @@ function cmpRoof(R, YA, MAT) {
   let viewF = null, likeSeq = 0, likeF = null;
   function openView(f) {
     const sh = f.shown; if (!sh || !f.canvas) return;
-    viewF = f;
+    viewF = f; likeShow(liked.has(f.id));
     $('mp-view-img').src = f.canvas.toDataURL('image/jpeg', 0.9);
     $('mp-view-img').style.aspectRatio = String(f.canvas.width / f.canvas.height);
     $('mp-view-where').textContent = fullWhere(f);
@@ -19963,13 +20105,31 @@ function cmpRoof(R, YA, MAT) {
   function closeView() { if (!viewF) return; viewF = null; $('mp-view').classList.remove('open'); $('mp-view').hidden = true; }
   $('mp-view-close').addEventListener('click', closeView);
   $('mp-view').addEventListener('click', e => { if (e.target === $('mp-view')) closeView(); });
-  $('mp-view-heart').addEventListener('click', () => {
+  // 좋아요 (2026-12-01): a big heart pops over the picture and little ones float up from the button, the way Instagram and
+  // YouTube show it, and the button stays pink for that picture; a double click on the picture likes it too
+  const liked = new Set();
+  const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 C5.7 16.3 1.6 12.5 1.6 8.1 A5.3 5.3 0 0 1 12 5.5 A5.3 5.3 0 0 1 22.4 8.1 C22.4 12.5 18.3 16.3 12 21 Z"/></svg>';
+  function likeShow(on) { const b = $('mp-view-heart'); b.classList.toggle('liked', on); b.setAttribute('aria-pressed', String(on)); }
+  function heartPop() {
+    const box = $('mp-view-img').parentElement, big = document.createElement('i'); big.className = 'mp-heartpop'; big.innerHTML = HEART; box.appendChild(big);
+    setTimeout(() => big.remove(), 1200);
+    const b = $('mp-view-heart');
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement('i'); s.className = 'mp-heartfly'; s.innerHTML = HEART;
+      s.style.setProperty('--dx', ((Math.random() - 0.5) * 70).toFixed(0) + 'px'); s.style.setProperty('--d', (i * 80) + 'ms'); s.style.setProperty('--s', (0.7 + Math.random() * 0.6).toFixed(2));
+      b.appendChild(s); setTimeout(() => s.remove(), 1500);
+    }
+  }
+  function like() {
     const f = viewF; if (!f) return;
     likeSeq++; likeF = f.id; const c = worldC(f);
     api.burst('💗', c[0] + f.nx * 0.15, c[1] + f.it.hh * 0.6, c[2] + f.nz * 0.15, 'heart');
     me.act = { name: 'heart', t0: now() }; me.actSeq++; api.sendPresence(true);
+    liked.add(f.id); likeShow(true); heartPop();
     $('mp-view-heart').classList.add('on'); setTimeout(() => $('mp-view-heart').classList.remove('on'), 600);
-  });
+  }
+  $('mp-view-heart').addEventListener('click', like);
+  $('mp-view-img').addEventListener('dblclick', like);
   $('mp-view-redraw').addEventListener('click', () => { const f = viewF; closeView(); if (f) goDraw(f); });
   $('mp-view-down').addEventListener('click', () => { if (viewF) takeDown(viewF); });
 
