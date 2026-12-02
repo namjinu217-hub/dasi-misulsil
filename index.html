@@ -3640,6 +3640,8 @@ body.mp .mp-sos-card { width: min(460px, 100%); }
 body.mp .mp-sos .mp-reset-acts { justify-items: end; }
 body.mp .mp-sos .mp-rb.ghost { padding: 10px 18px; }
 body.mp .mp-menu-list #mp-menu-help svg { color: #d4605a; }
+/* 메뉴 ▸ 낙서 지우기: shown to whoever may wipe the doodles (its separator goes with it), and 전부 지우기 only to the owner on the web */
+body.mp .mp-menu-list > button[hidden], body.mp .mp-menu-list .mp-vsep:has(+ [hidden]), body.mp .mp-rb[hidden] { display: none; }
 
 /* =====================================================================
    (2026-12-01) 그림판 도구: 교실 칠판처럼 아이콘만 있는 얇은 띠, 팔레트를 누르면 색 · 굵기 판 (어디서든 그려요처럼)
@@ -7710,7 +7712,7 @@ ${said}
 
 <div class="mp-reset" id="mp-reset-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="mp-reset-h">
   <div class="mp-reset-card">
-    <p class="mp-eyebrow">맵 리셋</p>
+    <p class="mp-eyebrow">낙서 지우기</p>
     <h2 id="mp-reset-h">지금까지 그린 그림을 지울까요?</h2>
     <p class="mp-reset-note" id="mp-reset-note"></p>
     <div class="mp-reset-acts">
@@ -7754,6 +7756,7 @@ ${said}
     <button class="mp-tile mp-menu-btn" id="mp-menu-btn" type="button" aria-expanded="false" aria-controls="mp-menu-list"><svg class="ic ic-menu" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="2.6" rx="1.3"/><rect x="3.5" y="10.7" width="17" height="2.6" rx="1.3"/><rect x="3.5" y="16.4" width="17" height="2.6" rx="1.3"/></svg><svg class="ic ic-close" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.4 3.6 12 10.2l6.6-6.6a1.27 1.27 0 0 1 1.8 1.8L13.8 12l6.6 6.6a1.27 1.27 0 0 1-1.8 1.8L12 13.8l-6.6 6.6a1.27 1.27 0 0 1-1.8-1.8l6.6-6.6-6.6-6.6a1.27 1.27 0 0 1 1.8-1.8z"/></svg><span>메뉴<small class="mp-esc"> · Esc</small></span><b class="mp-badge mp-menu-dot zero" id="mp-menu-dot" aria-hidden="true"></b></button>
     <div class="mp-menu-list" id="mp-menu-list" hidden>
   <button class="mp-tile mp-mrow" id="mp-galbtn" type="button" aria-expanded="false" aria-controls="mp-gal" title="학교에 걸린 그림"><svg class="ic ic-picture" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3.4 2.6c-.9 .1-1.6 .7-1.8 1.6c-.1 .4-.1 15.3 0 15.7c.2 .8 .7 1.3 1.5 1.5c.4 .1 17.4 .1 17.8 0c.8-.2 1.3-.8 1.5-1.5c.1-.5 .1-15.4 0-15.8c-.2-.7-.8-1.2-1.5-1.4c-.2-.1-16.9-.1-17.4 0zm16.9 2.1c0 0 .1 .2 .1 .3c.1 .4 0 11-.1 11c-.1 .1-.2 .1-1.4-1.1c-1.7-1.7-1.8-1.7-3.1-.5c-.7 .7-.8 .8-1 .7c0 0-1.1-1-2.3-2.2c-2.4-2.4-2.4-2.4-2.8-2.4c-.5 0-.4 0-3.3 2.8c-2.9 2.8-2.8 2.8-2.9 2.5c-.1-.2-.1-10.8 0-11c0-.1 .1-.2 .1-.2c.2-.1 16.5-.1 16.6 0zm-5.1 2.1c-1.1 .3-1.5 1.8-.6 2.6c.6 .6 1.6 .6 2.1 0c1.1-1.1 0-3-1.5-2.6z"/></svg><span>걸린 그림</span><b class="mp-badge" id="mp-galn">0</b><span class="mp-sr">, 빈 액자 <b id="mp-empty">0</b>개</span></button>
+  <i class="mp-vsep" aria-hidden="true"></i><button type="button" id="mp-menu-erase" class="mp-msep" hidden aria-haspopup="dialog" title="학교에 그린 낙서를 모두 지워요"><svg class="ic ic-eraser" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13.2 3.2c-.5 .1-.9 .4-1.7 1.2c-.4 .4-1 .9-1.2 1.2c-.8 .7-3.2 3.1-3.3 3.4c-.4 .7-.7 .3 3.7 4.7c3.9 3.9 3.8 3.8 4.1 3.7c.2-.1 5.1-4.9 5.5-5.5c.9-1.3 1-3 .1-4.3c-.3-.5-3.8-3.9-4.2-4.1c-.6-.3-2.1-.5-2.9-.3zm-8.4 7.9c-.5 .3-1.8 1.8-2 2.3c-.6 1.5-.2 3.1 1.4 4.8c1 1.1 1 1.4-.4 1.4c-1.3 0-1.8 .3-1.5 .9c.2 .3-.2 .3 9.7 .3c10.7 0 9.8 .1 9.8-.7c0-.6 .1-.6-4.4-.7c-4.2 0-3.9 0-4.3-.6c-.4-.6-2.2-2.4-4.5-4.7c-3.4-3.4-3.4-3.4-3.9-3.1z"/></svg>낙서 지우기</button>
   <i class="mp-vsep" aria-hidden="true"></i><div class="mp-mset" role="group" aria-labelledby="mp-time-h">
     <button type="button" class="mp-mset-h" id="mp-time-h" aria-expanded="false"><svg class="ic ic-sun" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.8 2.2c-.2 .1-.2 .4-.2 1.6c0 .9 0 1.1 .1 1.2c.2 .3 .5 .3 .7 0c.1-.2 .1-2.2 0-2.5c-.1-.3-.4-.4-.6-.3zm-6.6 2.8c-.4 .2-.3 .5 .7 1.5c.8 .8 1 .9 1.3 .7c.2-.2 0-.6-.9-1.5c-.8-.7-1-.9-1.2-.8zm13.2 .1c-.3 .2-1.4 1.3-1.5 1.6c-.2 .4 0 .8 .5 .6c.2-.1 1.5-1.4 1.7-1.7c.3-.4-.1-.8-.6-.5zm-7 1.3c-3 .5-4.8 2.4-5 5.3c-.4 4.7 4.9 7.8 8.8 5.2c3.8-2.5 3.3-8.2-.8-10c-.8-.4-2.2-.6-2.9-.5zm.5 1c.2 .2 .2 .4 .2 5c0 5 .1 4.6-.7 4.5c-3.8-.5-5.3-5.4-2.6-8.2c.9-.9 2.8-1.6 3.2-1.2zm-9.3 4.3c-.4 .2-.4 .6 .1 .7c.2 .1 1.9 .1 2.2 0c.5-.1 .5-.6 0-.8c-.3-.1-2.2 0-2.3 0zm16.5 0c-.4 .1-.4 .6 0 .7c.3 .1 2.2 .1 2.4 0c.3-.1 .3-.5 0-.7c-.2-.1-2.2-.1-2.5 0zm-12.3 5.2c-.3 .2-1.7 1.7-1.7 1.8c-.1 .3 .2 .5 .5 .5c.2 0 1.6-1.4 1.8-1.8c.2-.4-.2-.8-.5-.5zm10.1 0c-.2 .2-.1 .5 .7 1.4c.9 .9 1.2 1.1 1.4 .8c.3-.3 .2-.4-.8-1.4c-.9-1-1.1-1.1-1.4-.8zm-5 2c-.2 .1-.3 .2-.3 1.5c0 1.3 0 1.4 .3 1.5c.2 .1 .3 0 .5-.1c.1-.2 .2-2.5 0-2.7c-.1-.1-.3-.2-.4-.2c0 0-.1 0-.1 .1z"/></svg><span>시간</span></button>
     <div class="mp-seg" id="mp-time-seg"><button type="button" data-v="real" title="서울의 지금 시간대로">지금</button><button type="button" data-v="morning">아침</button><button type="button" data-v="day">낮</button><button type="button" data-v="eve">저녁</button><button type="button" data-v="night">밤</button></div>
@@ -7779,7 +7782,6 @@ ${said}
     <p class="mp-people-h">같이 있는 사람 <b id="mp-count2">1</b></p>
     <ul id="mp-people-list"></ul>
     <button class="mp-relook" id="mp-relook" type="button">이름 · 모습 바꾸기</button>
-    <button class="mp-relook mp-resetbtn" id="mp-reset" type="button" hidden title="지금까지 그린 그림을 모두 지워요">맵 리셋</button>
   </div>
 </aside>
 
@@ -20150,26 +20152,46 @@ function cmpRoof(R, YA, MAT) {
     let top = ep; for (const a of others.values()) if (a.pr && +a.pr.ep > top) top = +a.pr.ep;
     clearBoard(top + 1, null);
   }
-  const canReset = () => dbReady && (!db || (!!writer && (!WEB || owner)));
-  function syncReset() { $('mp-reset').hidden = !canReset(); }
+  // 메뉴 ▸ 낙서 지우기 (2026-12-02: it used to be 맵 리셋 at the bottom of the people card, and on the web only the owner had it)
+  //   the doodles: anyone who saves to the school (on the web everyone; in Claude the owner and editors), or anyone alone without a db
+  //   전부 (the doodles, every hung picture and the board): the same, but on the web only the owner link
+  const canReset = () => dbReady && (!db || !!writer);
+  const canResetAll = () => canReset() && (!WEB || owner);
+  function syncReset() { const b = $('mp-menu-erase'); if (b) b.hidden = !canReset(); }
   setInterval(syncReset, 1500);
+  let resetDoodling = false;   // (the reset was asked for while doodling: back to doodling after it)
   function openReset(on) {
     const d = $('mp-reset-dlg');
-    if (!on) { d.classList.remove('open'); d.hidden = true; return; }
-    if (api.doodle && api.doodle.on()) api.doodle.set(false);
+    if (!on) {
+      if (d.hidden) return;
+      d.classList.remove('open'); d.hidden = true;
+      if (resetDoodling && api.doodle && !api.doodle.on()) api.doodle.set(true);
+      resetDoodling = false; return;
+    }
+    resetDoodling = !!(api.doodle && api.doodle.on());
+    if (resetDoodling) api.doodle.set(false);
     api.closeOverlays(); $('mp-people').classList.remove('open'); $('mp-people-btn').setAttribute('aria-expanded', 'false');
+    const all = canResetAll();
+    $('mp-reset-h').textContent = all ? '지금까지 그린 그림을 지울까요?' : '학교의 낙서를 모두 지울까요?';
+    $('mp-reset-doodle').querySelector('b').textContent = all ? '낙서만 지우기' : '낙서 지우기';
+    $('mp-reset-all').hidden = !all;
     $('mp-reset-note').textContent = db && writer ? '지금 학교에 있는 모두와 나중에 오는 사람 모두에게서 지워져요. 되돌릴 수 없어요.' : '혼자 보는 중이라 이 화면에서만 지워져요.';
     d.hidden = false; requestAnimationFrame(() => d.classList.add('open')); $('mp-reset-no').focus();
   }
   async function doReset(all) {
+    if (all && !canResetAll()) all = false;
     openReset(false);
     const r = api.paintReset ? await api.paintReset(me.name) : { saved: false };
     if (all) wipeArt();
     api.sendPresence(true);
-    api.logLine(null, all ? '맵을 리셋했어요. 낙서와 액자 그림, 칠판까지 모두 지웠어요' : '맵을 리셋했어요. 낙서를 모두 지웠어요');
-    flash(r.error ? '지웠지만 학교에 저장하지 못했어요. 페이지 주인만 모두의 학교를 리셋할 수 있어요.' : all ? '깨끗해졌어요! 낙서·액자·칠판을 모두 지웠어요' : '깨끗해졌어요! 낙서를 모두 지웠어요');
+    api.logLine(null, all ? '낙서와 액자 그림, 칠판까지 모두 지웠어요' : '학교의 낙서를 모두 지웠어요');
+    flash(r.error ? '지웠지만 학교에 저장하지 못했어요. 다시 들어오면 낙서가 돌아올 수 있어요.' : all ? '깨끗해졌어요! 낙서·액자·칠판을 모두 지웠어요' : '깨끗해졌어요! 낙서를 모두 지웠어요');
   }
-  $('mp-reset').addEventListener('click', e => { e.currentTarget.blur(); openReset(true); });
+  $('mp-menu-erase').addEventListener('click', e => {
+    e.stopPropagation();
+    const mb = $('mp-menu-btn'); if (mb && mb.getAttribute('aria-expanded') === 'true') mb.click();   // (the menu folds away first)
+    openReset(true);
+  });
   $('mp-reset-no').addEventListener('click', () => openReset(false));
   $('mp-reset-doodle').addEventListener('click', () => doReset(false));
   $('mp-reset-all').addEventListener('click', () => doReset(true));
@@ -21500,7 +21522,7 @@ function cmpRoof(R, YA, MAT) {
     try {
       db.doc('paintMeta/epoch').onSnapshot(snap => {
         const d = snap && snap.exists ? snap.data() || {} : {}, e = Math.max(0, Math.floor(+d.ep || 0));
-        if (e > pep) { const was = tilesOn; pep = e; wipeLocal(); if (was) api.logLine(null, `${api.cleanName(d.by) || '누군가'} 님이 맵을 리셋해서 낙서가 모두 지워졌어요`); }
+        if (e > pep) { const was = tilesOn; pep = e; wipeLocal(); if (was) api.logLine(null, `${api.cleanName(d.by) || '누군가'} 님이 학교의 낙서를 모두 지웠어요`); }
         tiles();
       }, () => tiles());
     } catch (e) { tiles(); }
@@ -21516,11 +21538,14 @@ function cmpRoof(R, YA, MAT) {
     api.sendPresence(true);
   }
   api.paintReset = async by => {
+    // every tile the db may hold: the ones read from it, and every tile with paint on it here (on the web the tiles are read
+    // only once, so a tile someone saved after I came in is known by its paint; deleting one that was never saved is harmless)
+    const gone = new Set(dbTiles); for (const t of TILES.values()) if (t.ink) gone.add(t.key);
     pep += 1; wipeLocal();
     if (!db || !writer) return { saved: false };
     try { await db.doc('paintMeta/epoch').set({ ep: pep, at: Date.now(), by: api.cleanName(by) || '' }); }
     catch (e) { if (e && e.code === 'invalid_argument' && writer === 'maybe') writer = false; return { saved: false, error: e && e.code }; }
-    for (const id of [...dbTiles]) db.doc('paint/' + id).delete().then(() => dbTiles.delete(id), () => {});
+    for (const id of gone) db.doc('paint/' + id).delete().then(() => dbTiles.delete(id), () => {});
     return { saved: true };
   };
   api.paintCanReset = () => !db || !!writer;
@@ -21549,7 +21574,7 @@ function cmpRoof(R, YA, MAT) {
       n++; t.changed = false; t.saving = true;
       let url = ''; try { url = t.base.toDataURL('image/webp', 0.86); if (!url.startsWith('data:image/webp')) url = t.base.toDataURL('image/png'); } catch (e) { t.saving = false; continue; }
       db.doc('paint/' + t.key).set({ img: url, n: t.n, ids: t.recent.slice(-60), at: Date.now(), k: myKey, ep: pep })
-        .then(() => { t.saving = false; t.fails = 0; }, e => {
+        .then(() => { t.saving = false; t.fails = 0; dbTiles.add(t.key); }, e => {
           t.saving = false;
           if (e && e.code === 'invalid_argument' && writer === 'maybe') { writer = false; return; }
           if (e && e.code === 'quota_exceeded') { writer = false; flash('학교 저장 공간이 꽉 찼어요. 새 낙서는 지금 있는 사람들에게만 보여요.'); return; }
