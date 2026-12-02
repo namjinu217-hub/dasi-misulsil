@@ -4152,6 +4152,18 @@ body.mp .mp-endbtn:active { transform: translateY(2px); transition-duration: 40m
 .mp-tip::after { top: -8px; width: 13px; height: 13px; margin-left: -7px; background: #fffaf3; border: 2px solid #ecdac4; border-right: 0; border-bottom: 0; border-radius: 3px 0 0 0; transform: rotate(45deg); }
 .mp-tip.up::after { top: auto; bottom: -8px; border: 2px solid #ecdac4; border-left: 0; border-top: 0; border-radius: 0 0 3px 0; }
 
+/* ------------------------------ 옥상 전광판 (2026-12-03) ------------------------------
+   the pad as a sketchbook page: a blue cover peeking round the paper, a spiral of rings along its top (pad2.js sets --pw/--ph
+   to the paper's size, and the paper sits in the middle of the stage); the 전광판 on the minimap */
+body.mp .pad.sketch #pad-canvas { border-radius: 2px 2px 5px 5px; box-shadow: 0 0 0 7px #3a5a8a, 0 0 0 8px rgba(24, 34, 56, .3), 0 20px 36px -14px rgba(30, 36, 64, .5); }
+body.mp .pad.sketch .pad-stage::before {
+  content: ''; position: absolute; z-index: 2; pointer-events: none;
+  left: calc(50% - var(--pw, 0px) / 2 + 16px); width: calc(var(--pw, 0px) - 32px); top: calc(50% - var(--ph, 0px) / 2 - 16px); height: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='30' viewBox='0 0 26 30'%3E%3Ccircle cx='13' cy='24' r='2.8' fill='%233a3330' opacity='.55'/%3E%3Crect x='9.2' y='3' width='7.6' height='22' rx='3.8' fill='none' stroke='%23858179' stroke-width='2.8'/%3E%3Cpath d='M11 6.5v6' stroke='%23f2efe8' stroke-width='1.3' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E") repeat-x left center / 26px 30px;
+}
+body.mp .pad.sketch.naming .pad-stage::before { opacity: .45; }
+.mp-map-svg .bb { fill: #2a2f35; stroke: #f2c84b; stroke-width: 1.2; pointer-events: none; }
+
 /* =====================================================================
    그리기 자리 화면 (surf.js): 자리마다 다르게 생긴 화면
    - 책상: 내려다본 교실 바닥 위에 나뭇결 책상(짙은 테두리, 연필 홈, 이름표), 아래 민트 필통에 연필·볼펜·형광펜·지우개
@@ -10998,7 +11010,9 @@ function makeDrawPad2(hooks) {
     : '<span>우클릭: 도구 링</span><span>그리다 멈추면 도형으로</span><span><kbd>Alt</kbd>스포이트</span><span><kbd>Ctrl</kbd><kbd>Z</kbd>되돌리기</span><span>꾹 누르면 떼어서 걸기</span>';
   hintEl.innerHTML = HINT; (root.querySelector('.pad-foot') || root.querySelector('.pad-top > div')).appendChild(hintEl);
   let hintT = 0;
-  function hint(t) { hintEl.textContent = t; hintEl.classList.add('lit'); clearTimeout(hintT); hintT = setTimeout(() => { hintEl.innerHTML = HINT; hintEl.classList.remove('lit'); }, 1800); }
+  // (꾹 누르면 떼어서: 걸기, or 저장하기 at a desk, 붙이기 at the 옥상 전광판)
+  const hintNow = () => HINT.replace('떼어서 걸기', root.classList.contains('keep') ? '떼어서 저장하기' : root.classList.contains('sketch') ? '떼어서 붙이기' : '떼어서 걸기');
+  function hint(t) { hintEl.textContent = t; hintEl.classList.add('lit'); clearTimeout(hintT); hintT = setTimeout(() => { hintEl.innerHTML = hintNow(); hintEl.classList.remove('lit'); }, 1800); }
   $('pad2-tex').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); openRing(r.left + r.width / 2, r.top - 130, false, 0, 'tex'); });
   $('pad2-shape').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); openRing(r.left + r.width / 2, r.top - 130, false, 0, 'shape'); });
   $('pad2-ring').innerHTML = BR.I.brush;
@@ -11316,6 +11330,7 @@ Draw it again as ${how}.
     const sw = stage.clientWidth - 8, sh = stage.clientHeight - 8, a = W / H;
     let w = sw, h = w / a; if (h > sh) { h = sh; w = h * a; }
     view.style.width = Math.floor(w) + 'px'; view.style.height = Math.floor(h) + 'px';
+    stage.style.setProperty('--pw', Math.floor(w) + 'px'); stage.style.setProperty('--ph', Math.floor(h) + 'px');
     sync();
   }
   window.addEventListener('resize', fit);
@@ -11329,10 +11344,10 @@ Draw it again as ${how}.
   }
   // (2026-12-03 사용자 테스트) 주제는 켜고 끌 수 있어요: 글을 읽으며 그리는 게 부담스러우면 끄고 마음 가는 대로 (다음에도 기억해요).
   // 끄면 레오도 주제를 꺼내지 않아요 (jjw.js는 #pad-theme의 글로 주제를 읽어요)
-  let curTheme = '', themeOff = (() => { try { return localStorage.getItem('pad-theme-off') === '1'; } catch (e) { return false; } })();
+  let curTheme = '', themeOff = (() => { try { return localStorage.getItem('pad-theme-off') === '1'; } catch (e) { return false; } })(), sketchOn = false;
   function themeShow() {
     const tb = $('pad-theme-t');
-    $('pad-theme').textContent = curTheme && !themeOff ? `주제 제안 · ${curTheme}` : '마음 가는 대로 그려 보세요';
+    $('pad-theme').textContent = curTheme && !themeOff ? `${sketchOn ? '오늘의 주제' : '주제 제안'} · ${curTheme}` : '마음 가는 대로 그려 보세요';
     tb.hidden = !curTheme; tb.setAttribute('aria-pressed', String(!themeOff));
     tb.querySelector('span').textContent = themeOff ? '주제 켜기' : '주제 끄기';
   }
@@ -11354,19 +11369,23 @@ Draw it again as ${how}.
     for (const el of wordsEl.children) el.setAttribute('aria-pressed', String(words.has(el.textContent)));
     $('pad-title').value = o.title || '';
     $('pad-eyebrow').textContent = o.eyebrow || '빈 액자';
+    // 옥상 전광판 (2026-12-03): a sketchbook page (rings along the top), the day's topic, and it is taped up, not hung
+    sketchOn = !!o.sketch; root.classList.toggle('sketch', sketchOn);
     curTheme = o.theme || ''; themeShow();
     $('pad-name').hidden = true; root.classList.remove('naming');
     // 책상·테이블에서 그릴 때(keep): 걸지 않고 나만의 미술관에 저장해요
     const keep = !!o.keep; root.classList.toggle('keep', keep);
-    $('pad-done').querySelector('span').textContent = keep ? '저장하기' : '걸기';
-    $('pad-name').querySelector('h3').textContent = keep ? '그림을 저장하기 전에' : '그림을 걸기 전에';
-    $('pad-title').placeholder = keep ? '이름 없이 저장해도 돼요' : '이름 없이 걸어도 돼요';
-    $('pad-hang').textContent = keep ? '나만의 미술관에 저장' : '이 자리에 걸기';
+    const tape = sketchOn && !keep;
+    $('pad-done').querySelector('span').textContent = keep ? '저장하기' : tape ? '붙이기' : '걸기';
+    $('pad-name').querySelector('h3').textContent = keep ? '그림을 저장하기 전에' : tape ? '그림을 붙이기 전에' : '그림을 걸기 전에';
+    $('pad-title').placeholder = keep ? '이름 없이 저장해도 돼요' : tape ? '이름 없이 붙여도 돼요' : '이름 없이 걸어도 돼요';
+    $('pad-hang').textContent = keep ? '나만의 미술관에 저장' : tape ? '전광판 아래에 붙이기' : '이 자리에 걸기';
     $('pad-what-t').textContent = keep ? '학교에는 걸리지 않고 나만의 미술관 ‘내 작품’에 들어가요. 저장하고 나서 보낼지, 보관할지 고를 수 있어요.'
+      : tape ? '다 그리면 옥상 전광판 아래 게시판에 붙어서, 오늘 하루 동안 모두가 볼 수 있어요. 나만의 미술관 ‘내 작품’에도 들어가요.'
       : '걸면 이 액자에 걸리고, 나만의 미술관 ‘내 작품’에도 자동으로 들어가요. 다 걸고 나서 보낼지, 보관할지 고를 수 있어요.';
     if (o.color) st.color = o.color;
     if (o.tool && BR.STYLES[o.tool]) st.style = o.tool;
-    st.eraser = false; hintEl.innerHTML = HINT; hintEl.classList.remove('lit');
+    st.eraser = false; hintEl.innerHTML = hintNow(); hintEl.classList.remove('lit');
     renderAll(); sync();
     root.hidden = false; document.body.classList.add('drawing');
     requestAnimationFrame(() => { root.classList.add('open'); fit(); });
@@ -16226,10 +16245,29 @@ const CMP = window.__CMP ? (() => {
   const ST = { x0: cor.x0, x1: cor.x1, zb: ZR + 0.95, run: 0.34, n: 6, rise: RY / 6 };
   ST.zt = ST.zb - ST.run * (ST.n - 1);
   const door = (z, w = 1.75) => [pz(z) - w / 2, pz(z) + w / 2];
-  return { G, GR, P, X0, X1, Z0, Z1, T, t, H, RY, ZR, XC, ZM, cls, art, cor, roof, ST,
+  // 옥상 전광판 (2026-12-03): on the deck's north side, between the air conditioners and the vents, facing the deck. A big LED
+  // screen with the day's topic (SW x SH, its middle at sy) on two steel posts; under it a board (bw wide, by0..by1) where the
+  // day's drawings are taped in ten slots (compact.js cb01-cb10, the middle of the top row first); four stools in front
+  const bcx = (roof.x0 + roof.x1) / 2, bz = roof.z0 + 1.85;
+  const BB = { cx: bcx, bz, SW: 6.0, SH: 1.8, sy: RY + 3.05, bw: 4.9, by0: RY + 0.62, by1: RY + 2.0, seats: [],
+    slots: [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, 1], [-1, 1], [1, 1], [-2, 1], [2, 1]].map(([c, r]) => [bcx + c * 0.9, RY + (r ? 1.0 : 1.62)]),
+    stools: [-1.95, -0.65, 0.65, 1.95].map(d => [bcx + d, bz + 1.75]) };
+  return { G, GR, P, X0, X1, Z0, Z1, T, t, H, RY, ZR, XC, ZM, cls, art, cor, roof, ST, BB,
     doors: { art: door(3.575), cls: door(6.225), h: 2.2 }, wins: [[pz(-0.2), pz(4.0)], [pz(5.8), pz(10.6)]], WY: [0.9, 2.5],
     still: [art.x0 + 3.9 * G, (art.z0 + art.z1) / 2 - 0.1 * G], walls: [], spin: [], spawn: P(-53.9, 8.6) };
 })() : null;
+/* ------------------------------ 옥상 전광판의 오늘의 주제 (2026-12-03) ------------------------------
+   everyone sees the same topic on the same day (Korean time, so it turns over at midnight in Seoul); a new day brings a new
+   topic and clean paper under the screen (mpart.js). Thirty-one topics, eleven steps apart from one day to the next */
+const BB_TOPICS = ['오늘 내 마음의 날씨', '요즘 나를 웃게 한 것', '내가 좋아하는 계절', '가장 편안한 곳', '고마운 사람', '내 마음 속 동물',
+  '쉬는 시간의 나', '비 오는 날의 기분', '내가 좋아하는 소리', '걱정을 넣는 상자', '지금 먹고 싶은 것', '하늘을 날 수 있다면',
+  '나만의 비밀 장소', '힘이 되는 한마디', '오늘 본 하늘', '창문 밖 풍경', '10년 뒤의 나', '내가 아끼는 물건', '친구와 웃었던 날',
+  '마음이 쉬는 색', '용기가 필요한 순간', '꿈에서 본 장면', '우리 동네 골목', '내가 자랑하고 싶은 것', '잠들기 전의 생각',
+  '가고 싶은 곳', '나를 닮은 식물', '나에게 주는 상장', '수고한 나에게', '행복한 냄새', '좋아하는 노래의 색'];
+const bbDay = (t = Date.now()) => Math.floor((t + 9 * 3600e3) / 86400e3);
+const bbDayStart = (t = Date.now()) => bbDay(t) * 86400e3 - 9 * 3600e3;
+const bbTopic = (t = Date.now()) => BB_TOPICS[(bbDay(t) * 11) % BB_TOPICS.length];
+const bbDate = (t = Date.now()) => { const d = new Date(t + 9 * 3600e3); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${'일월화수목금토'[d.getUTCDay()]}요일`; };
 // the height you stand at on the stairs (and on the deck beyond them)
 const cmpStairH = z => { const S = CMP.ST; if (z >= S.zb) return 0; if (z < S.zt) return CMP.RY; return Math.min(S.n - 1, Math.floor((S.zb - z) / S.run) + 1) * S.rise; };
 
@@ -16648,6 +16686,10 @@ if (CMP) {
   F('cf21', 11, '옥상 이젤 2', '바람 부는 날', 'stand', rp(-62.2, RY + 1.34, -6.9), 0.62, [0.58, 0.74], 'board', { foot: RY, level: RY });
   F('cf22', 11, '옥상 이젤 3', '노을', 'stand', rp(-60.4, RY + 1.3, -6.5), 0.8, [0.72, 0.56], 'board', { foot: RY, level: RY });
   F('cf23', 11, '옥상 벽', '오늘 털어놓고 싶은 것', 'wall', [P(-59.0, 0)[0], RY + 1.0, ZR], PI, [0.74, 0.56], 'wood', { level: RY });
+  // 옥상 전광판 아래 게시판: the day's drawings on taped paper, a little crooked, ten a day (bb: mpart.js clears them at midnight)
+  const tilt = [0.02, -0.025, 0.015, -0.012, 0.03, -0.02, 0.012, -0.03, 0.025, -0.015];
+  CMP.BB.slots.forEach(([x, y], i) => F(`cb${String(i + 1).padStart(2, '0')}`, 11, '옥상 전광판', bbTopic(), 'wall', [x, y, CMP.BB.bz + 0.013], 0, [0.6, 0.45], 'paper',
+    { level: RY, bb: true, bbi: i, roll: tilt[i] }));
 }
 
 /* ------------------------------ build it all (called from buildSchool) ------------------------------ */
@@ -16664,7 +16706,7 @@ function buildCompact(R, areas, MAT, rep) {
   A.mpRec = YA.mpRec = false;
   A.bounds = { min: [X0 - 0.8, -0.8, ZR - 0.2], max: [X1 + 0.8, H + 0.2, Z1 + 0.8] };
   areas[10].bounds = { min: A.bounds.min.slice(), max: A.bounds.max.slice() };
-  YA.bounds = { min: [X0 - 0.8, -0.8, Z0 - 0.8], max: [X1 + 0.8, RY + 3.2, ZR + 0.2] };
+  YA.bounds = { min: [X0 - 0.8, -0.8, Z0 - 0.8], max: [X1 + 0.8, RY + 4.6, ZR + 0.2] };   // (4.6: the 전광판)
 }
 
 /* =====================================================================
@@ -17075,6 +17117,80 @@ function cmpRoof(R, YA, MAT) {
     wN.put('lampE', sphere(0.06, 10, 8), T([lx, 2.54, ZR - 0.16]));
     YA.lamps.push({ p: [lx, 2.4, ZR - 0.4] });
   }
+  cmpBillboard(R, YA, MAT);
+}
+
+/* ------------------------------ 옥상 전광판 (2026-12-03) ------------------------------
+   The day's topic in lights, big enough to read from the top of the stairs. Under it a cork board where the day's drawings are
+   taped (its ten paper slots are frames: compact.js cb01-cb10, mpart.js), four stools in front to sit on and draw in a
+   sketchbook, a crate of sketchbooks beside them. The screen and the board are a group of their own (like a wall): seen from
+   behind, or standing between the camera and you, they come down to their feet. */
+function cmpBillboard(R, YA, MAT) {
+  const { RY, BB, roof } = CMP, y = RY, { cx, bz, SW, SH, sy, bw, by0, by1 } = BB;
+  const W = cmpWall(R, YA, 'bb', { n: [0, -1], full: RY + 4.8, low: RY + 0.3 });
+  const steel = lin('#4c555a'), dark = lin('#202428'), conc = lin('#bdb8ad'), top = sy + SH / 2;
+  // two steel posts on concrete footings, a beam across behind the screen and one behind the board
+  for (const s of [-1, 1]) {
+    const x = cx + s * (SW / 2 - 0.2);
+    bx(W, 'plinth', [x - 0.28, x + 0.28], [y, y + 0.16], [bz - 0.5, bz + 0.06], conc);
+    bx(W, 'metal', [x - 0.13, x + 0.13], [y + 0.16, y + 0.19], [bz - 0.34, bz - 0.08], steel);
+    bx(W, 'metal', [x - 0.09, x + 0.09], [y + 0.19, top + 0.05], [bz - 0.3, bz - 0.12], steel);
+    bx(W, 'metal', [x - 0.012, x + 0.012], [y + 0.19, top + 0.05], [bz - 0.36, bz - 0.06], steel);   // (the web of the H)
+  }
+  for (const yy of [sy - 0.5, sy + 0.5, by1 - 0.25, by0 + 0.25]) bx(W, 'metal', [cx - SW / 2 + 0.11, cx + SW / 2 - 0.11], [yy - 0.05, yy + 0.05], [bz - 0.26, bz - 0.14], steel);
+  // the screen: a dark case, the lit face, a visor over it
+  bx(W, 'plinth', [cx - SW / 2 - 0.1, cx + SW / 2 + 0.1], [sy - SH / 2 - 0.1, top + 0.1], [bz - 0.12, bz + 0.03], dark);
+  bx(W, 'metal', [cx - SW / 2 - 0.16, cx + SW / 2 + 0.16], [top + 0.1, top + 0.15], [bz - 0.16, bz + 0.14], steel);
+  const c = document.createElement('canvas'); c.width = 2048; c.height = Math.round(2048 * SH / SW);
+  BB.last = { n: 0 }; cmpBBDraw(c, BB.last);
+  const mat = material({ map: R.texture(c), spec: 0.35, gloss: 70, cast: false, mapEmissive: 0.96 });
+  W.node({ mesh: R.mesh(plane(SW, SH)), mat, p: [cx, sy, bz + 0.034], cast: false });
+  // (the day changes, people tape up drawings: mpart.js asks for a new picture)
+  BB.refresh = o => { if (o) Object.assign(BB.last, o); cmpBBDraw(c, BB.last); R.uploadTexture(mat.map, c); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => BB.refresh()).catch(() => {});
+  // the board: a wood back, cork, a rail round it, a ledge under it with tape and markers
+  bx(W, 'wood', [cx - bw / 2 - 0.07, cx + bw / 2 + 0.07], [by0 - 0.07, by1 + 0.07], [bz - 0.08, bz], lin('#8a6a48'));
+  bx(W, 'plinth', [cx - bw / 2, cx + bw / 2], [by0, by1], [bz, bz + 0.012], lin('#c9a679'));
+  for (const [X, Y] of [[[cx - bw / 2 - 0.05, cx + bw / 2 + 0.05], [by1, by1 + 0.05]], [[cx - bw / 2 - 0.05, cx + bw / 2 + 0.05], [by0 - 0.05, by0]], [[cx - bw / 2 - 0.05, cx - bw / 2], [by0, by1]], [[cx + bw / 2, cx + bw / 2 + 0.05], [by0, by1]]]) bx(W, 'wood', X, Y, [bz, bz + 0.035], lin('#a5794c'));
+  bx(W, 'wood', [cx - bw / 2 + 0.2, cx + bw / 2 - 0.2], [by0 - 0.09, by0 - 0.06], [bz, bz + 0.1], lin('#a5794c'));
+  W.put('satin', cyl(0.05, 0.05, 0.035, 14), T([cx - 1.6, by0 - 0.04, bz + 0.05], [PI / 2, 0, 0]), lin('#e9dfc4'));
+  for (let k = 0; k < 4; k++) W.put('satin', cyl(0.012, 0.012, 0.13, 8), T([cx + 1.3 + k * 0.05, by0 - 0.05, bz + 0.05], [0, 0, PI / 2 - 0.1 + k * 0.06]), lin(['#e5484d', '#3d6fd6', '#2fa86a', '#f2c84b'][k]));
+  W.solid.push({ x0: cx - SW / 2 - 0.16, x1: cx + SW / 2 + 0.16, y0: y, y1: top + 0.15, z0: bz - 0.34, z1: bz + 0.14 });
+  // nobody goes round the back (the air conditioners and the pots are there)
+  CMP.cols.push([cx - SW / 2 - 0.2, cx + SW / 2 + 0.2, roof.z0, bz + 0.06, y, top]);
+  // four stools facing the board, a crate of sketchbooks by them
+  for (const [sx, sz] of BB.stools) { cmpStool(YA, sx, sz, PI, y, RY); BB.seats.push(MP_SEATS.length - 1); }
+  { const kx = cx + 2.95, kz = bz + 1.5;
+    bx(YA, 'wood', [kx - 0.27, kx + 0.27], [y, y + 0.3], [kz - 0.2, kz + 0.2], lin('#b88a56'));
+    for (let k = 0; k < 4; k++) YA.put('wood', box(0.5, 0.025, 0.03), T([kx, y + 0.07 + k * 0.07, kz + 0.205]), lin('#9c7448'));
+    for (let k = 0; k < 5; k++) YA.put('satin', box(0.03, 0.3, 0.22), T([kx - 0.18 + k * 0.08, y + 0.33, kz], [0, 0, (k - 2) * 0.08]), lin(['#3a5a8a', '#e07aa0', '#2fa86a', '#f2c84b', '#e5484d'][k])); }
+  // a light over the board for the evening
+  (YA.extraSpots || (YA.extraSpots = [])).push({ p: [cx, by1 + 0.35, bz + 1.1], d: v3.norm([0, -0.5, -0.86]), c: Math.cos(0.8), day: 0.06 });
+}
+// the screen's picture: a dot for every LED; the lit ones take the colour of the words under them (a mint line, the topic in
+// amber, a coral line), and a soft glow round them
+function cmpBBDraw(c, o = {}) {
+  const W = c.width, H = c.height, x = c.getContext('2d'), P = 5;
+  const s = cmpBBDraw.s || (cmpBBDraw.s = document.createElement('canvas')); s.width = W; s.height = H;
+  const q = s.getContext('2d'); q.clearRect(0, 0, W, H); q.textAlign = 'center'; q.textBaseline = 'middle';
+  const font = px => `700 ${px}px "IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif`;
+  const line = (t, col, y, px, maxW) => { q.font = font(px); while (px > 40 && q.measureText(t).width > maxW) { px -= 4; q.font = font(px); } q.fillStyle = col; q.fillText(t, W / 2, y); };
+  line(`오늘의 주제 · ${bbDate()}`, '#6ff0c2', H * 0.15, Math.round(H * 0.135), W * 0.9);
+  line(bbTopic(), '#ffd34a', H * 0.51, Math.round(H * 0.34), W * 0.93);
+  line(o.n ? `오늘 붙은 그림 ${o.n}장 · 앉아서 그리고 아래에 붙여요` : '앉아서 그리고, 아래 게시판에 붙여요', '#ff9c7c', H * 0.86, Math.round(H * 0.12), W * 0.9);
+  x.fillStyle = '#0b0e11'; x.fillRect(0, 0, W, H);
+  const tile = document.createElement('canvas'); tile.width = tile.height = P;
+  const tq = tile.getContext('2d'); tq.fillStyle = '#1b2127'; tq.beginPath(); tq.arc(P / 2, P / 2, P * 0.32, 0, TAU); tq.fill();
+  x.fillStyle = x.createPattern(tile, 'repeat'); x.fillRect(0, 0, W, H);
+  const img = q.getImageData(0, 0, W, H).data, ni = Math.floor(W / P), nj = Math.floor(H / P);
+  for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
+    const k = ((j * P + (P >> 1)) * W + i * P + (P >> 1)) * 4;
+    if (img[k + 3] < 90) continue;
+    x.fillStyle = `rgb(${img[k]},${img[k + 1]},${img[k + 2]})`;
+    x.beginPath(); x.arc(i * P + P / 2, j * P + P / 2, P * 0.42, 0, TAU); x.fill();
+  }
+  const sm = document.createElement('canvas'); sm.width = W >> 3; sm.height = H >> 3; sm.getContext('2d').drawImage(c, 0, 0, sm.width, sm.height);
+  x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.55; x.imageSmoothingEnabled = true; x.drawImage(sm, 0, 0, W, H); x.restore();
 }
 
 /* =====================================================================
@@ -19562,17 +19678,28 @@ function cmpRoof(R, YA, MAT) {
       }
       held = new Node({ mesh: R.mesh(g), mat: MAT, parent: at[0], p: at[1], r: at[2] });
     }
+    let inHand = null;
     if (!O.prop && (L[6] || L[7])) {
       const g = new Geo();
       if (L[6]) {   // palette: a flat kidney of wood with paint on it
         g.add(sphere(1, 18, 8), T([0, 0, 0], null, [0.15, 0.022, 0.115]), L_('#E9D4AE'));
         for (const [x, z, c] of [[-0.06, -0.02, '#E14B3B'], [-0.02, -0.055, '#F2C832'], [0.03, -0.045, '#4CA64C'], [0.065, 0.0, '#4A86D8'], [-0.07, 0.035, '#7C3FA0'], [0.015, 0.045, '#FFFFFF']]) g.add(sphere(1, 8, 6), T([x, 0.018, z], null, [0.017, 0.01, 0.017]), L_(c));
-        new Node({ mesh: R.mesh(g), mat: MAT, parent: arms[1], p: [hand[0] + 0.06, hand[1] + 0.04, 0.08], r: [1.2, 0.15, -0.3] });
+        inHand = new Node({ mesh: R.mesh(g), mat: MAT, parent: arms[1], p: [hand[0] + 0.06, hand[1] + 0.04, 0.08], r: [1.2, 0.15, -0.3] });
       } else {     // sketchbook with a spiral along the top
         g.add(box(0.2, 0.26, 0.018), T([0, 0, 0]), L_('#FFFFFF')); g.add(box(0.205, 0.265, 0.008), T([0, 0, -0.012]), L_('#CFC7BE'));
         for (let k = 0; k < 5; k++) g.add(torus(0.013, 0.004, 10, 4), T([-0.08 + k * 0.04, 0.135, 0], [0, PI / 2, 0]), L_('#9A918A'));
-        new Node({ mesh: R.mesh(g), mat: MAT, parent: arms[1], p: [hand[0] + 0.03, hand[1] + 0.06, 0.07], r: [0, 0, -0.38] });
+        inHand = new Node({ mesh: R.mesh(g), mat: MAT, parent: arms[1], p: [hand[0] + 0.03, hand[1] + 0.06, 0.07], r: [0, 0, -0.38] });
       }
+    }
+    // 옥상 전광판 (2026-12-03): an open sketchbook on the knees, out only while sitting there and drawing (a.sketch)
+    let sk = null;
+    if (!X) {
+      const g = new Geo();
+      g.add(box(0.4, 0.016, 0.3), null, L_('#F7F4EC')); g.add(box(0.41, 0.012, 0.31), T([0, -0.013, 0]), L_('#3a5a8a'));
+      for (let k = 0; k < 7; k++) g.add(torus(0.014, 0.004, 10, 4), T([-0.15 + k * 0.05, 0.004, 0.152], [0, PI / 2, PI / 2]), L_('#9A918A'));
+      for (const [c, x, z, w] of [['#E14B3B', -0.08, -0.03, 0.09], ['#4A86D8', 0.05, 0.04, 0.11], ['#F2C832', 0.07, -0.06, 0.07]]) g.add(box(w, 0.004, 0.035), T([x, 0.01, z], [0, 0.3, 0]), L_(c));
+      sk = new Node({ mesh: R.mesh(g), mat: MAT, parent: upper, p: [0, 0.83, 0.39], r: [-0.5, 0, 0] });
+      sk.visible = false;
     }
     // the head: a big soft block with a quiet face
     const HW = 0.654, HH = 0.54, HD = 0.5, HY = HH / 2, fz = HD / 2 + 0.003;
@@ -19641,7 +19768,7 @@ function cmpRoof(R, YA, MAT) {
     const crown = Math.max(hairTop + (hatId === 'beret' ? 0.1 : hatId === 'poop' ? 0.17 : hatId === 'paper' ? 0.26 : 0), hairId === 'antenna' ? 0.49 : 0, L[8] ? 0.66 : 0);
     const tagH = sc * (lift + NECK + HY + crown) + 0.14;
     const nodes = []; yaw.walk(n => nodes.push(n));
-    return { yaw, P: { root, legs, arms, upper, head, prop: null, balloon: null, held, ant, brush, kid: true }, nodes, hip: HP * sc, tagH };
+    return { yaw, P: { root, legs, arms, upper, head, prop: null, balloon: null, held, ant, brush, kid: true, sk, inHand }, nodes, hip: HP * sc, tagH };
   }
   function makeAv(look, x, z) {
     const L = kidFrom(look) || randKid();
@@ -19708,6 +19835,10 @@ function cmpRoof(R, YA, MAT) {
       drop = (seat ? seat.sy + 0.02 : 0.1) - a.hip; y = 0; tilt = -0.06;
       Lr = seat ? [-1.28, -1.28] : [-1.52, -1.52]; Ar = [[-0.62, 0, -0.08], [-0.62, 0, 0.08]];
     }
+    // 옥상 전광판: sitting with the sketchbook open on the knees, drawing in it, head bent over it
+    const skOn = !!a.sketch && a.sit !== null && a.sit !== 'lie';
+    if (a.P.sk && a.P.sk.visible !== skOn) { a.P.sk.visible = skOn; if (a.P.inHand) a.P.inHand.visible = !skOn; if (!skOn && head && !a.pose) head.r = [0, 0, 0]; }
+    if (skOn && !a.act) { const ph = a.phase, kin = a.P.kid ? 0.16 : 0; Ar = [[-0.98 + 0.07 * Math.sin(t * 5.3 + ph), 0, 0.3 + kin + 0.06 * Math.cos(t * 4.1 + ph)], [-0.85, 0, -0.32 - kin]]; }
     if (a.pose && !a.act && !a.paint) {
       const pz = a.pose, ph = a.phase;
       const kin = a.P.kid ? 0.16 : 0;   // the kid's arms hang out a little: bring the hands in to what they hold
@@ -19736,6 +19867,7 @@ function cmpRoof(R, YA, MAT) {
     if (a.P.ant) a.P.ant.r = [0.12 * Math.sin(t * 8.5 + a.phase) * (0.35 + walkK), 0, 0.16 * Math.sin(t * 6.3 + a.phase * 1.3) * (0.35 + walkK)];
     if (a.P.brush) a.P.brush.r = [0.05 * Math.sin(t * 7 + a.phase) * (0.3 + walkK), 0, -0.14 + 0.07 * Math.sin(t * 5.2 + a.phase) * (0.3 + walkK)];
     if (head && a.pose) head.r = a.pose === 'talk' || a.pose === 'teach' ? [0.06 * Math.sin(t * 2.3 + a.phase), 0.22 * Math.sin(t * 0.45 + a.phase), 0] : a.pose === 'read' || a.pose === 'sketch' ? [0.28, 0, 0] : [0, 0, 0];
+    else if (head && skOn) head.r = [0.3, 0.06 * Math.sin(t * 0.7 + a.phase), 0];
   }
   function landHit(a) {
     let best = null, bd = 1.0;
@@ -20166,7 +20298,7 @@ function cmpRoof(R, YA, MAT) {
   const endJoy = e => { if (orbit && e.pointerId === orbit.id) orbitEnd(e); if (fingers.has(e.pointerId)) fingerUp(e); if (joy && e.pointerId === joy.id) { const tap = !joy.moved && performance.now() - joy.t0 < 300 && e.type === 'pointerup'; const [x0, y0] = [joy.x0, joy.y0]; joy = null; $('mp-joy').hidden = true; if (tap) walkToScreen(x0, y0); } };
   hit.addEventListener('pointerup', endJoy); hit.addEventListener('pointercancel', endJoy);
   const ZOOM_CARD = 3.6, ZOOM_IN = 2.7;
-  let zoomT = ZOOM_CARD, zoomNow = ZOOM_CARD, camLookAt = null;
+  let zoomT = ZOOM_CARD, zoomNow = ZOOM_CARD, camLookAt = null, bbLift = 0;
   // the tutorial (tutorial.js): look at a point from further away, then back to following me
   function camLook(pt, z) { camLookAt = pt ? [pt[0], pt[1] || 0, pt[2]] : null; zoomT = z || (innerWidth / innerHeight < 0.8 ? ZOOM_IN * 0.75 : ZOOM_IN); }
   hit.addEventListener('wheel', e => { e.preventDefault(); zoomT = clamp(zoomT * Math.exp(-e.deltaY * 0.0015), 1.25, 5.2); }, { passive: false });
@@ -20431,6 +20563,9 @@ function cmpRoof(R, YA, MAT) {
     stepCam(dt);
     cam.az = me.joined ? orb.az : AZ0; cam.el = clamp((portrait ? 0.7 : 0.56) + (me.joined ? orb.dEl : 0), EL_LO, EL_HI); cam.dist = 90;
     const want = camLookAt ? camLookAt.slice() : [me.x, me.y + CAM_UP, me.z];   // (the tutorial can look at the whole school for a moment)
+    // 옥상 전광판 (2026-12-03): in front of it, the camera looks up a little so the screen with the day's topic is in the picture
+    const BBc = C.BB, inBB = !!BBc && me.joined && !camLookAt && me.h > RY - 0.3 && Math.abs(me.x - BBc.cx) < BBc.SW / 2 + 1.8 && me.z > BBc.bz && me.z < BBc.bz + 7;
+    bbLift += ((inBB ? 1.25 : 0) - bbLift) * (1 - Math.exp(-dt * 2.2)); want[1] += bbLift;
     if (!me.joined && ci.right) {
       const off = portrait ? v3.mul(ci.up, -(ci.halfH || 4) * 0.6) : v3.mul(ci.right, -(ci.halfW || 6) * 0.3);
       want[0] += off[0]; want[1] += off[1]; want[2] += off[2];
@@ -20546,6 +20681,11 @@ function cmpRoof(R, YA, MAT) {
     if (!f.stand) f.stand = [it.pos[0] + f.nx * d0, it.pos[2] + f.nz * d0];
   }
   const blankOf = new Map(FR.map(f => [f.id, f.it.original || f.it.canvas]));
+  // 옥상 전광판 (2026-12-03): its ten slots hold the day's drawings only. A new day (Seoul time) leaves them empty again,
+  // with a new topic on the screen; yesterday's drawings stay in each painter's 나만의 미술관
+  const BBF = FR.filter(f => f.it.bb).sort((a, b) => a.it.bbi - b.it.bbi), BBC = CM ? api.CMP.BB : null;
+  let bbToday = bbDay(), bbShown = -1;
+  for (const f of BBF) { f.downAt = bbDayStart(); f.it.theme = bbTopic(); }
   const visible = f => { const v = api.view(); return (CM || f.it.floor === YARD || (v === 'school-1' && f.it.floor === A1) || (v === 'school-2' && f.it.floor === A2)) && !api.itemCut(f.it); };
   const worldC = f => { const c = f.it.center, oy = areas[f.it.floor].group.p[1]; return [c[0], c[1] + oy, c[2]]; };
 
@@ -20602,8 +20742,8 @@ function cmpRoof(R, YA, MAT) {
     R.uploadTexture(it.tex, canvas); it.artMat.mapEmissive = 0.3;
     updateCounts();
     if (shown && logReady && (!was || was.h !== shown.h) && shown.src !== 'me' && !dbMine(shown)) {
-      const t = shown.t ? `'${shown.t}'${josa(shown.t, '을', '를')}` : '그림을';
-      logGo(`${shown.n || '누군가'} 님이 ${f.it.where}에 ${t} 걸었어요`, () => goView(f));
+      const t = shown.t ? `'${shown.t}'${josa(shown.t, '을', '를')}` : f.it.bb ? '오늘의 그림을' : '그림을';
+      logGo(f.it.bb ? `${shown.n || '누군가'} 님이 옥상 전광판 아래에 ${t} 붙였어요` : `${shown.n || '누군가'} 님이 ${f.it.where}에 ${t} 걸었어요`, () => goView(f));
       api.burst('✨', f.it.center[0] + f.nx * 0.1, worldC(f)[1] + f.it.hh + 0.25, f.it.center[2] + f.nz * 0.1, 'heart');
     }
   }
@@ -20637,10 +20777,14 @@ function cmpRoof(R, YA, MAT) {
   }
   function reconcileAll() { for (const f of FR) decide(f); galDirty = true; setTimeout(() => { logReady = true; }, 1500); }
   Mine.all().then(rows => {
-    for (const r of rows || []) if (r && byId.has(r.fid) && okUrl(r.big) && okUrl(r.small) && r.hash) { mine.set(r.fid, r); if (r.k) myKeys.add(r.k); }
+    for (const r of rows || []) if (r && byId.has(r.fid) && okUrl(r.big) && okUrl(r.small) && r.hash) {
+      if (r.k) myKeys.add(r.k);
+      if (byId.get(r.fid).it.bb && r.at <= byId.get(r.fid).downAt) { Mine.del(r.fid); continue; }   // (an earlier day's, on the 전광판: it is in 나만의 미술관)
+      mine.set(r.fid, r);
+    }
     mineReady = true; reconcileAll();
-    // drawings hung before the gallery existed join it
-    for (const r of mine.values()) Works.put(workOf(byId.get(r.fid), r));
+    // drawings hung before the gallery existed join it (the 전광판's went in when they were taped up, with that day's topic)
+    for (const r of mine.values()) if (!byId.get(r.fid).it.bb) Works.put(workOf(byId.get(r.fid), r));
   });
 
   // the db: everyone who signed in reads it; the owner and editors write it
@@ -20665,6 +20809,7 @@ function cmpRoof(R, YA, MAT) {
           const d = ch.doc.data() || {};
           if (d.down) { f.db = null; f.dbImg = ''; f.downAt = Math.max(f.downAt, +d.at || 0); dropDown(f); decide(f); continue; }
           if (!okUrl(d.img)) continue;
+          if (f.it.bb && (+d.at || 0) <= f.downAt) { if (f.db) { f.db = null; f.dbImg = ''; decide(f); } continue; }   // (an earlier day's, on the 전광판)
           f.dbImg = d.img;
           f.db = { t: cleanT(d.t), w: cleanW(d.w), n: api.cleanName(d.n) || '누군가', u: typeof d.u === 'string' ? d.u : '', k: typeof d.k === 'string' ? d.k : '', at: +d.at || 0, h: typeof d.h === 'string' ? d.h : fnv(d.img) };
           decide(f);
@@ -20700,9 +20845,9 @@ function cmpRoof(R, YA, MAT) {
     api.sendPresence();
   }
   function keepFree(res) {
-    const where = freeDraw ? freeDraw.where : '';
-    freeDraw = null; me.paint = false; api.sendPresence();
-    addWork(res.canvas, { src: 'desk', where, t: res.title, w: res.words })
+    const where = freeDraw ? freeDraw.where : '', theme = freeDraw && freeDraw.bb ? bbTopic() : '';
+    freeDraw = null; me.paint = false; sketching = false; api.sendPresence();
+    addWork(res.canvas, { src: 'desk', where, t: res.title, w: res.words, theme })
       .then(rec => {
         if (window.__quest) window.__quest.done('draw');
         api.logLine(null, `${where}에서 그린 그림을 나만의 미술관에 저장했어요`);
@@ -20712,7 +20857,7 @@ function cmpRoof(R, YA, MAT) {
   }
   pad.setHooks({
     onDone: (res, from) => (freeDraw ? keepFree(res) : hang(drawing, res, from)),
-    onCancel: () => { if (freeDraw) { freeDraw = null; me.paint = false; api.sendPresence(); } stopDraw(); },
+    onCancel: () => { if (freeDraw) { freeDraw = null; me.paint = false; sketching = false; api.sendPresence(); } stopDraw(); },
     onEmpty: () => flash('아직 빈 종이예요. 한 획만 그어 볼래요?'),
     onStroke: () => {},
   });
@@ -20739,7 +20884,7 @@ function cmpRoof(R, YA, MAT) {
     if (st === 'busy') { flash(`${f.drawer.name} 님이 이 액자에 그리는 중이에요.`); return; }
     if (st === 'empty') goDraw(f); else goView(f);
   }
-  function goDraw(f) { if (nearStand(f.stand, f.lv)) startDraw(f); else walkTo(f.stand, f.lv, () => startDraw(f)); }
+  function goDraw(f) { if (f.it.bb) { drawBillboard(f); return; } if (nearStand(f.stand, f.lv)) startDraw(f); else walkTo(f.stand, f.lv, () => startDraw(f)); }
   function goView(f) { openView(f); if (!nearStand(f.stand, f.lv)) walkTo(f.stand, f.lv, () => {}); }
   function startDraw(f) {
     hideDone();   // (the 완성 카드 steps aside for whatever opens next)
@@ -20757,12 +20902,83 @@ function cmpRoof(R, YA, MAT) {
   }
   function stopDraw() {
     if (drawing && drawing.drawer && drawing.drawer.a === me) drawing.drawer = null;
-    drawing = null; me.paint = false; api.sendPresence();
+    drawing = null; me.paint = false; sketching = false; api.sendPresence();
   }
+
+  /* ------------------------------ 옥상 전광판: 앉아서 스케치북에 오늘의 주제 그리기 (2026-12-03) ------------------------------
+     near the 전광판 the card says 앉아서 그림 그리기: I walk to a free stool (or sit on the deck when all four are taken), sit,
+     take out a sketchbook (mp.js: a.sketch, seen by everyone) and the pad opens with the day's topic. Done, the drawing is taped
+     up under the screen for the rest of the day. One slot each: pressing it again carries on with mine. All ten full: the
+     drawing goes to 나만의 미술관 */
+  let sketching = false;
+  const liveOn = f => [...f.lives.values()].some(L => L.a);
+  function bbSlot(pref) {
+    if (pref && pref.it.bb) { const st = frameState(pref); if (st === 'mine' || (st === 'empty' && !liveOn(pref))) return pref; }
+    return BBF.find(f => frameState(f) === 'mine') || BBF.find(f => frameState(f) === 'empty' && !liveOn(f)) || null;
+  }
+  function bbSeat() {
+    const S = BBC ? BBC.seats : [];
+    if (typeof me.sit === 'number' && S.includes(me.sit)) return me.sit;
+    let best = -1, bd = 1e9;
+    for (const i of S) { if (api.seatTaken(i)) continue; const s = api.SEATS[i], d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  function sitDown(i) {
+    me.dance = false; me.act = null; me.goal = null; me.path = null;
+    if (i >= 0 && !api.seatTaken(i)) { const s = api.SEATS[i]; me.x = s.x; me.z = s.z; me.f = s.yaw; me.h = s.h; me.sit = i; }
+    else { me.sit = 'g'; me.f = Math.PI; }
+    api.syncActButtons(); api.sendPresence();
+  }
+  function drawBillboard(pref) {
+    hideDone();   // (the 완성 카드 steps aside for whatever opens next)
+    if (!BBC || !api.started() || !me.joined || pad.isOpen()) return;
+    const f = bbSlot(pref), i = bbSeat();
+    if (i >= 0 && me.sit === i) { startBB(f); return; }
+    const s = i >= 0 ? api.SEATS[i] : null;
+    const pt = s ? [s.x, s.z + 0.62] : [BBC.cx + (Math.random() - 0.5) * 3.2, BBC.bz + 2.7];   // (behind the stool, on the deck side; or a spot on the deck)
+    const go = () => { sitDown(i); startBB(f); };
+    if (Math.hypot(pt[0] - me.x, pt[1] - me.z) < (s ? 0.9 : 1.6) && Math.abs(me.h - api.RY) < 0.5) go(); else walkTo(pt, api.RY, go);
+  }
+  function startBB(f) {
+    if (!api.started() || !me.joined || pad.isOpen()) return;
+    if (f && frameState(f) === 'busy') f = bbSlot(null);   // (someone took it while I was on my way)
+    const topic = bbTopic();
+    sketching = true;
+    me.paint = false; me.goal = null; me.path = null; me.dance = false; api.syncActButtons();
+    if (!f) {
+      freeDraw = { where: '옥상 전광판', bb: true };
+      pad.open({ aspect: 4 / 3, eyebrow: '옥상 전광판 · 오늘은 자리가 다 찼어요', theme: topic, keep: true, sketch: true });
+      flash('오늘 전광판 자리가 다 찼어요. 그린 그림은 나만의 미술관에 저장돼요.');
+      api.sendPresence(); return;
+    }
+    const redraw = frameState(f) === 'mine';
+    drawing = f; f.drawer = { a: me, name: me.name };
+    pad.open({ aspect: f.it.aspect, base: redraw && f.canvas ? f.canvas : null, title: redraw && f.shown ? f.shown.t : '', words: redraw && f.shown ? f.shown.w : [],
+      eyebrow: redraw ? '옥상 전광판 · 오늘 붙인 내 그림' : '옥상 전광판 · 스케치북', theme: topic, sketch: true });
+    api.sendPresence();
+  }
+  // the newest drawing on the 전광판 today, to look at
+  function viewBillboard() {
+    const S = BBF.filter(f => f.shown && f.canvas).sort((a, b) => (b.shown.at || 0) - (a.shown.at || 0));
+    if (!S.length) { flash('아직 붙은 그림이 없어요. 오늘의 첫 그림을 붙여 볼까요?'); return; }
+    goView(S[0]);
+  }
+  // a new day: a new topic, the slots empty again
+  function bbRoll() {
+    const start = bbDayStart(), topic = bbTopic();
+    for (const f of BBF) {
+      f.it.theme = topic; f.downAt = Math.max(f.downAt, start);
+      if (f.db && f.db.at <= f.downAt) { f.db = null; f.dbImg = ''; }
+      dropDown(f); decide(f);
+    }
+    bbShown = -1; updateCounts(); galDirty = true;
+    api.logLine(null, `새 날이 밝았어요. 옥상 전광판의 오늘의 주제는 ‘${topic}’${josa(topic, '이에요', '예요')}`);
+  }
+  setInterval(() => { const d = bbDay(); if (d !== bbToday) { bbToday = d; bbRoll(); } }, 20000);
   function hang(f, res, from) {
     if (!f) return;
     stopDraw();
-    const at = Date.now(), big0 = toJpeg(res.canvas, 720, 0.82), big = big0.length < 235000 ? big0 : toJpeg(res.canvas, 560, 0.7);
+    const at = Date.now(), big0 = f.it.bb ? toJpeg(res.canvas, 560, 0.76) : toJpeg(res.canvas, 720, 0.82), big = big0.length < 235000 ? big0 : toJpeg(res.canvas, 560, 0.7);
     const rec = { fid: f.id, big, small: toJpeg(res.canvas, 480, 0.72), t: cleanT(res.title), w: cleanW(res.words), n: me.name, u: uid || '', k: myKey, at };
     rec.hash = fnv(blobOf(rec)); rec.canvas = res.canvas;
     mine.set(f.id, rec); Mine.put(Object.assign({}, rec, { canvas: undefined })); Works.put(workOf(f, rec));
@@ -20770,27 +20986,27 @@ function cmpRoof(R, YA, MAT) {
     flyTo(res.canvas, from, f);
     const c = worldC(f);
     setTimeout(() => api.burst('✨', c[0] + f.nx * 0.1, c[1] + f.it.hh + 0.25, c[2] + f.nz * 0.1, 'heart'), 700);
-    api.logLine(null, `${f.it.where}에 ${rec.t ? `'${rec.t}'${josa(rec.t, '을', '를')}` : '그림을'} 걸었어요`);
+    api.logLine(null, f.it.bb ? `옥상 전광판 아래에 ${rec.t ? `'${rec.t}'${josa(rec.t, '을', '를')}` : '오늘의 그림을'} 붙였어요` : `${f.it.where}에 ${rec.t ? `'${rec.t}'${josa(rec.t, '을', '를')}` : '그림을'} 걸었어요`);
     galDirty = true;
     const wk = workOf(f, rec);
     if (window.__quest) window.__quest.done('draw');
-    DN.note = '';
+    DN.note = ''; DN.bb = !!f.it.bb;
     clearTimeout(doneT); doneT = setTimeout(() => {
       doneT = 0;
-      if (!showDone({ id: wk.id, img: rec.small, where: wk.where, aspect: f.it.aspect || 1 })) flash('그림을 걸었어요. ' + (DN.note || ''));
+      if (!showDone({ id: wk.id, img: rec.small, where: wk.where, aspect: f.it.aspect || 1, bb: !!f.it.bb })) flash((DN.bb ? '전광판 아래에 붙였어요. ' : '그림을 걸었어요. ') + (DN.note || ''));
       DN.note = '';
     }, from && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1150 : 250);
     // (where it can be seen: said on the 완성 카드 when it's open or about to be, else as a flash)
     if (db && writer) {
       dbWrite('frames/' + f.id, () => db.doc('frames/' + f.id).set({ img: big, t: rec.t, w: rec.w, n: rec.n, u: rec.u, k: rec.k, at, h: rec.hash }))
-        .then(() => hangNote('학교에 저장돼서 나중에 온 사람도 볼 수 있어요.'))
+        .then(() => hangNote(f.it.bb ? '오늘 하루 동안 옥상에 온 사람 모두가 볼 수 있어요.' : '학교에 저장돼서 나중에 온 사람도 볼 수 있어요.'))
         .catch(e => { refused(e); hangNote(e && e.code === 'quota_exceeded' ? '학교 저장 공간이 꽉 차서 지금 있는 사람들에게만 보여요.' : '지금 있는 사람들에게 보여 줄게요.'); });
     } else hangNote(api.room() ? '지금 학교에 있는 사람들에게 보내는 중이에요.' : '');
   }
   /* ------------------------------ (2026-12-03 사용자 테스트) 완성 카드: what to do with a drawing right after it is done ------------------------------
      그림 보내기 → 나만의 미술관의 ② 보내기 선택 (이 그림으로) · 내 작품에 보관하기 → 보관함 (자리가 있으면), 남은 자리와 가득 찼을 때를 같이 */
   let doneT = 0;
-  const DN = { id: '', kept: false, note: '' };
+  const DN = { id: '', kept: false, note: '', bb: false };
   function doneRoom() {
     const J = window.__jj, r = J && J.galRoom ? J.galRoom() : null;
     $('mp-done-keep-s').innerHTML = r ? `보내지 않고 보관함에 간직해요.<br>보관함 남은 자리 <b>${r.left}</b> / ${r.max}` : '보내지 않고 보관함에 간직해요.';
@@ -20801,7 +21017,7 @@ function cmpRoof(R, YA, MAT) {
     DN.id = o.id; DN.kept = false;
     const im = $('mp-done-img'); im.src = o.img || ''; im.style.aspectRatio = String(o.aspect || 1);
     $('mp-done-eye').textContent = o.where || '';
-    $('mp-done-h').textContent = o.kept ? '나만의 미술관에 저장했어요' : '그림을 걸었어요';
+    $('mp-done-h').textContent = o.kept ? '나만의 미술관에 저장했어요' : o.bb ? '전광판 아래에 붙였어요' : '그림을 걸었어요';
     $('mp-done-saved').textContent = o.kept ? '학교에는 걸리지 않고 ‘내 작품’에 들어갔어요' : '나만의 미술관 ‘내 작품’에도 들어갔어요';
     $('mp-done-sub').textContent = DN.note || ''; $('mp-done-sub').hidden = !DN.note;
     const kb = $('mp-done-keep'); kb.disabled = false; kb.classList.remove('done', 'full'); $('mp-done-keep-b').textContent = '내 작품에 보관하기';
@@ -20817,7 +21033,7 @@ function cmpRoof(R, YA, MAT) {
     const el = $('mp-done');
     if (doneT) { DN.note = t; return; }
     if (el && !el.hidden) { $('mp-done-sub').textContent = t; $('mp-done-sub').hidden = !t; return; }
-    if (t) flash('그림을 걸었어요. ' + t);
+    if (t) flash((DN.bb ? '전광판 아래에 붙였어요. ' : '그림을 걸었어요. ') + t);
   }
   function hideDone() { const el = $('mp-done'); if (!el || el.hidden) return; clearTimeout(doneT); el.classList.remove('open'); el.hidden = true; }
   $('mp-done-send').addEventListener('click', () => {
@@ -20993,6 +21209,8 @@ function cmpRoof(R, YA, MAT) {
   function updateCounts() {
     const n = FR.filter(f => f.shown).length;
     $('mp-galn').textContent = String(n); $('mp-empty').textContent = String(FR.length - n);
+    // the 전광판 says how many drawings are up today
+    if (BBC && BBC.refresh) { const b = BBF.filter(f => f.shown).length; if (b !== bbShown) { bbShown = b; BBC.refresh({ n: b }); } }
     if (!$('mp-gal').hidden) renderGallery();
   }
   function renderGallery() {
@@ -21253,7 +21471,7 @@ function cmpRoof(R, YA, MAT) {
     gal = out.slice(0, 6);
   }
   H.presence = () => ({
-    k: myKey, u: uid, dr: drawing ? drawing.id : null, bd: boardOpen ? 1 : null, bc: boardOpen && cursor ? cursor : null,
+    k: myKey, u: uid, dr: drawing ? drawing.id : null, bd: boardOpen ? 1 : null, bc: boardOpen && cursor ? cursor : null, sk: me.sketch ? 1 : null,
     gal: gal.length ? gal : null, nd: nd.length ? nd : null, ck,
     cb: (myCur || myDone.length) ? { c: myCur ? strokeStr(myCur) : null, d: ck ? [] : myDone } : null, ep, bn: bn(),
     lk: likeF ? { f: likeF, s: likeSeq } : null,
@@ -21261,6 +21479,7 @@ function cmpRoof(R, YA, MAT) {
   H.peer = (a, pr) => {
     const prev = a.pr; a.pr = pr;
     a.paint = !!(pr.dr || pr.bd) && a.sit === null;
+    a.sketch = !!pr.sk && a.sit !== null && a.sit !== 'lie';   // (옥상 전광판: sitting with a sketchbook)
     // who is drawing on which frame
     const dr = typeof pr.dr === 'string' && byId.has(pr.dr) ? pr.dr : null;
     if (a.drFid !== dr) {
@@ -21377,10 +21596,10 @@ function cmpRoof(R, YA, MAT) {
   function nearest() {
     let best = null, bd = 2.0;
     const mz = zoneOf(me.x, me.z);
-    for (const f of FR) { if (!visible(f) || Math.abs(me.h - f.lv) > 0.6) continue; const d = Math.hypot(f.stand[0] - me.x, f.stand[1] - me.z); if (d < bd && zoneOf(f.stand[0], f.stand[1]) === mz) { bd = d; best = f; } }
+    for (const f of FR) { if (f.it.bb || !visible(f) || Math.abs(me.h - f.lv) > 0.6) continue; const d = Math.hypot(f.stand[0] - me.x, f.stand[1] - me.z); if (d < bd && zoneOf(f.stand[0], f.stand[1]) === mz) { bd = d; best = f; } }
     return best;
   }
-  function freeFrames() { return FR.filter(f => !f.shown && !f.drawer && ![...f.lives.values()].some(L => L.a)); }
+  function freeFrames() { return FR.filter(f => !f.it.bb && !f.shown && !f.drawer && ![...f.lives.values()].some(L => L.a)); }   // (the 전광판's slots: the day's topic, sitting down)
   function drawNearest() {
     if (!me.joined) return;
     const n = nearest(); if (n && frameState(n) === 'empty') { goDraw(n); return; }
@@ -21435,7 +21654,10 @@ function cmpRoof(R, YA, MAT) {
     if (myDone.length && !myCur && t - doneAt > 15) myDone = [];
     if (saveAt && t > saveAt && db && writer) { saveAt = 0; saveBoard(); }
     if (drawing && !pad.isOpen() && padRoot.hidden) stopDraw();
+    if (sketching && !pad.isOpen() && padRoot.hidden && !drawing && !freeDraw) sketching = false;
     me.paint = !!(drawing || boardOpen) && me.sit === null;
+    const sk = sketching && pad.isOpen() && me.sit !== null && me.sit !== 'lie';
+    if (sk !== !!me.sketch) { me.sketch = sk; api.sendPresence(); }
   };
   // chips over frames: what you can do here, and who is drawing where
   const layer = api.layer;
@@ -21455,7 +21677,8 @@ function cmpRoof(R, YA, MAT) {
   const cursors = new Map();
   const doodling = () => !!(api.doodle && api.doodle.on());
   H.post = () => {
-    const near = me.joined && !H.busy() ? nearest() : null;
+    const spo = window.__spots && window.__spots.open ? window.__spots.open() : null;   // (by the 전광판, its card has the E)
+    const near = me.joined && !H.busy() && !(spo && spo.id === 'billboard') ? nearest() : null;
     for (const f of FR) {
       const busy = f.drawer && f.drawer.a !== me, show = visible(f) && ((f === near && !doodling()) || busy) && me.joined;
       if (!show) { if (f.chip) f.chip.classList.remove('show'); continue; }
@@ -21496,7 +21719,7 @@ function cmpRoof(R, YA, MAT) {
     }
     for (const [a, el] of cursors) if (!live.has(a)) { el.remove(); cursors.delete(a); }
     // tags show who is drawing
-    for (const a of [me, ...others.values()]) if (a.tag) a.tag.classList.toggle('drawing', !!a.paint);
+    for (const a of [me, ...others.values()]) if (a.tag) a.tag.classList.toggle('drawing', !!a.paint || !!a.sketch);
   };
   updateCounts();
 
@@ -21543,6 +21766,7 @@ function cmpRoof(R, YA, MAT) {
   }
 
   window.__mpArt = { boardKit, drawFree, FR, byId, mine, needs, liveCache, strokes, board, useFrame, goDraw, startDraw, goBoard, openBoard, closeBoard, openView, closeView, takeDown, drawNearest,
+    drawBillboard, viewBillboard, BBF, bbRoll, sketching: () => sketching,
     myWorks, addWork, canShare, sendAnon, anonList, showDone, hideDone,
     state: () => ({ ep, bn: bn(), writer, owner, uid, dbReady, mineReady, gal, nd, ck: ck && { s: ck.s, i: ck.i, n: ck.n }, drawing: drawing && drawing.id, boardOpen }),
     scribbleBoard: (pts, c = 0, s = 1) => { tool = c; size = s; startMine(pts[0]); for (const p of pts.slice(1)) { myCur.pts.push(p); drawFrom(myCur, myCur.pts.length - 1); } endMine(false); } };
@@ -23083,7 +23307,7 @@ function cmpRoof(R, YA, MAT) {
     talkAdd('me', t);
     talkHist.push('학생: ' + t);
     const thinking = talkAdd('leo', '', { think: true });
-    const theme = (($('pad-theme') || {}).textContent || '').replace(/^주제 제안 · /, '').replace(/^마음 가는 대로 그려 보세요$/, '');
+    const theme = (($('pad-theme') || {}).textContent || '').replace(/^(주제 제안|오늘의 주제) · /, '').replace(/^마음 가는 대로 그려 보세요$/, '');
     let r = null;
     try { r = J && J.talk ? await J.talk(t, talkHist.slice(-7, -1).join('\n'), 'pad', theme) : null; } catch (err) { r = null; }
     if (tok !== talkTok) return;   // (the pad was closed and opened again meanwhile)
@@ -23096,9 +23320,10 @@ function cmpRoof(R, YA, MAT) {
       if (r && r.help) { const h = document.createElement('small'); h.className = 'pad-log-help'; h.innerHTML = r.help; thinking.appendChild(h); scrollLog(); }   // (help: our own text, with the phone numbers)
     } else talkAdd('leo', line);
   });
+  const doneLabel = () => { const b = $('pad-done'), sp = b && b.querySelector('span'); return (sp && sp.textContent) || '걸기'; };   // (걸기 · 붙이기 · 저장하기)
   if (G.pad && G.pad.setHooks) G.pad.setHooks({
     say: t => padSay(t),
-    onStroke: ({ n, tool }) => { if (tool === 'ai') return; if (n === 1) padSay(pick(['좋아, 시작했다!', '첫 선 멋지다!', '오, 거침없는데?'])); else if (n === 30) padSay('다 그렸으면 ‘걸기’를 눌러 줘!'); },
+    onStroke: ({ n, tool }) => { if (tool === 'ai') return; if (n === 1) padSay(pick(['좋아, 시작했다!', '첫 선 멋지다!', '오, 거침없는데?'])); else if (n === 30) padSay(`다 그렸으면 ‘${doneLabel()}’를 눌러 줘!`); },
     onEmpty: () => padSay('아직 하얀 종이야! 한 획만 그어 볼래?'),
     // 레오와 다시 그리기 (AI, pad2.js)
     onAI: ({ phase, label, why }) => {
@@ -23114,8 +23339,11 @@ function cmpRoof(R, YA, MAT) {
     if (padEl.hidden) return;
     if (padEl.dataset.jjOpen === '1') return; padEl.dataset.jjOpen = '1';
     padSayEl.textContent = ''; padSayEl.classList.remove('show'); talkReset();
-    const again = ($('pad-count') || {}).textContent === '그리던 그림', theme = (($('pad-theme') || {}).textContent || '').replace(/^주제 제안 · /, '');
-    setTimeout(() => padSay(again ? '이어서 그려 보자! 지우개로 고쳐도 돼.' : theme && theme !== '마음 가는 대로 그려 보세요' ? `${theme}, 어때? 아무거나 그려도 좋아!` : '마음 가는 대로 그려 보자!'), 260);
+    const raw = (($('pad-theme') || {}).textContent || ''), today = /^오늘의 주제 · /.test(raw);   // (옥상 전광판: the day's topic, in a sketchbook)
+    const again = ($('pad-count') || {}).textContent === '그리던 그림', theme = raw.replace(/^(주제 제안|오늘의 주제) · /, '');
+    const jong = (() => { const k = (theme.slice(-1) || 'a').charCodeAt(0) - 0xac00; return k >= 0 && k <= 11171 && k % 28 > 0; })();
+    setTimeout(() => padSay(again ? '이어서 그려 보자! 지우개로 고쳐도 돼.' : today && theme ? `오늘의 주제는 ‘${theme}’${jong ? '이야' : '야'}! 스케치북에 떠오르는 대로 그려 봐.`
+      : theme && theme !== '마음 가는 대로 그려 보세요' ? `${theme}, 어때? 아무거나 그려도 좋아!` : '마음 가는 대로 그려 보자!'), 260);
   }).observe(padEl, { attributes: true, attributeFilter: ['hidden'] });
   if (padEl) new MutationObserver(() => { if (padEl.hidden) delete padEl.dataset.jjOpen; }).observe(padEl, { attributes: true, attributeFilter: ['hidden'] });
 
@@ -23258,7 +23486,7 @@ function cmpRoof(R, YA, MAT) {
     미술실: ['여기는 미술실이야. 뭘 해 볼까?', '미술실 약속 5번, 마음껏 실수하기!', '여기선 정답 없이 그려도 돼.'],
     복도: ['지나가다 마주치는 마음들이 걸려 있어.', '복도 끝 계단으로 가면 옥상이야.'],
     '옥상 가는 계단': ['여섯 칸만 오르면 옥상이야!'],
-    옥상: ['여기선 한 발 떨어져서 바라볼 수 있어.', '하늘 좀 봐. 오늘 하늘은 무슨 색 같아?'],
+    옥상: ['저기 전광판 봐! 오늘의 주제가 떠 있어. 앉아서 같이 그려 볼래?', '여기선 한 발 떨어져서 바라볼 수 있어.', '하늘 좀 봐. 오늘 하늘은 무슨 색 같아?'],
   };
   const POKE = ['헤헤', '폴짝!', '나 불렀어?', '응, 여기 있어!'], TICKLE = ['간지러워!', '히히, 그만~', '또 할래?'];
   const bub = document.createElement('div'); bub.className = 'jjw-say'; bub.hidden = true; bub.setAttribute('role', 'status'); layer.appendChild(bub);
@@ -24146,6 +24374,15 @@ function cmpRoof(R, YA, MAT) {
     { id: 'rail', room: '옥상', name: '난간', ico: 'rail', at: () => [roof.x1 - 0.12, RY + 1.6, (roof.z0 + roof.z1) / 2 - 0.4], near: () => [roof.x1 - 0.85, (roof.z0 + roof.z1) / 2 - 0.4], reach: 2.0,
       acts: [{ t: '그림 날려보내기', ico: 'plane', go: s => goThen(s.near(), flyAway) }, { t: '풍경 구경하기', ico: 'binoculars', go: s => goThen(s.near(), () => view(s)) }] },
   );
+  // 옥상 전광판 (2026-12-03): the day's topic on the screen; sit on a stool, draw it in a sketchbook, tape it up under the screen (mpart.js)
+  const BBc = C.BB;
+  if (roof && BBc) SPOTS.push(
+    { id: 'billboard', room: '옥상', name: '옥상 전광판', ico: 'picture', at: () => [BBc.cx + 2.95, RY + 0.8, BBc.bz + 1.5],   // (by the crate of sketchbooks: the board and the screen stay clear)
+      near: () => [BBc.cx, BBc.bz + 2.2], reach: 2.8,
+      acts: [{ t: '앉아서 그림 그리기', ico: 'notebook', go: () => { const A = ART(); if (A && A.drawBillboard) A.drawBillboard(); } },
+        { t: '오늘 붙은 그림 보기', ico: 'look', go: () => { const A = ART(); if (A && A.viewBillboard) A.viewBillboard(); } }],
+      busy: () => { const o = [...api.others.values()].filter(a => a.sketch && a.shown !== false); return o.length ? (o.length === 1 ? `${o[0].name} 님이 그리는 중` : `${o.length}명이 같이 그리는 중`) : ''; } },
+  );
 
   /* ------------------------------ 옥상의 할 일 ------------------------------ */
   function water(at) {
@@ -24243,7 +24480,10 @@ function cmpRoof(R, YA, MAT) {
         if (s.busyEl.textContent !== b) s.busyEl.textContent = b;
         s.busyEl.hidden = !b; s.withEl.hidden = !b; el.classList.toggle('busy', !!b);
       }
-      el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
+      // (an open card stays whole on the screen: on a phone the thing can be near the edge)
+      let px = p[0];
+      if (near) { const cw = s.el.querySelector('.sp-card').offsetWidth || 200; px = Math.min(Math.max(px, cw / 2 + 8), vw - cw / 2 - 8); }
+      el.style.transform = `translate(${px.toFixed(1)}px, ${p[1].toFixed(1)}px)`;
     }
   }
 
@@ -24901,6 +25141,7 @@ function cmpRoof(R, YA, MAT) {
     return { R, p, t };
   });
   const stairEl = mk('polygon', { class: 'st' }, gStair);
+  const bbEl = C.BB ? mk('polygon', { class: 'bb' }, gStair) : null;   // (옥상 전광판)
   const meDot = mk('g', { class: 'me' }, gDots); mk('circle', { class: 'ring', r: 7 }, meDot); mk('circle', { class: 'dot', r: 4.2 }, meDot);
   const otherDots = new Map();
   let mapOpen = (() => { const v = store.get('mp-map'); return typeof v === 'boolean' ? v : !narrow(); })();
@@ -24938,6 +25179,7 @@ function cmpRoof(R, YA, MAT) {
         const c = T((R.r.x0 + R.r.x1) / 2, (R.r.z0 + R.r.z1) / 2); t.setAttribute('x', c[0].toFixed(1)); t.setAttribute('y', c[1].toFixed(1));
       }
       stairEl.setAttribute('points', poly({ x0: C.ST.x0, x1: C.ST.x1, z0: C.ST.zt - C.ST.run, z1: C.ST.zb }));
+      if (bbEl) bbEl.setAttribute('points', poly({ x0: C.BB.cx - C.BB.SW / 2, x1: C.BB.cx + C.BB.SW / 2, z0: C.BB.bz - 0.45, z1: C.BB.bz + 0.25 }));
     }
     for (const { R, p, t } of roomEls) { const on = R.n === here; p.classList.toggle('here', on); t.classList.toggle('here', on); }
     if (whereEl.textContent !== (placeNow() || '')) whereEl.textContent = placeNow() || '';
@@ -24959,7 +25201,7 @@ function cmpRoof(R, YA, MAT) {
     ['chalkboard', '칠판에 같이 그리기', '교실 칠판에는 친구와 함께 그릴 수 있어요.'],
     ['spray', '어디든 낙서', '벽·바닥·책상 어디든 그려요. 아래 ‘어디든 낙서하기’를 눌러요.'],
     ['send', '보내기 · 보관하기', '다 그린 그림은 익명의 미술관에 보내거나 보관함에 간직해요.'],
-    ['plant', '옥상 둘러보기', '텃밭에 물을 주고, 그림을 바람에 날려 보내요.'],
+    ['notebook', '옥상 전광판', '매일 바뀌는 오늘의 주제를 스케치북에 그려서 전광판 아래에 붙여요.'],
     ['hand', '이야기와 동작', '레오·친구와 이야기하고, 손 흔들기·눕기 같은 동작을 해요.'],
   ];
   const can = document.createElement('section'); can.className = 'mp-can'; can.id = 'mp-can'; can.hidden = true; can.setAttribute('aria-labelledby', 'mp-can-h');
@@ -24982,7 +25224,7 @@ function cmpRoof(R, YA, MAT) {
   const Q = [
     { k: 'draw', t: '빈 액자나 칠판에 마음 그리기', s: '액자 앞에서 E를 누르거나, 칠판·책상에 그려요.', a: '가까운 빈 액자로 가기', go: () => { const A = window.__mpArt; if (A && A.drawNearest) A.drawNearest(); } },
     { k: 'choose', t: '다 그린 그림 보내기 · 보관하기', s: '다 그리면 바로 고를 수 있어요. 메뉴 ▸ 나만의 미술관에서도 돼요.', a: '나만의 미술관 열기', go: () => { const J = window.__jj; if (J && J.gal) J.gal('list', { fresh: true }); } },
-    { k: 'roof', t: '옥상에 올라가 보기', s: '복도 끝 계단을 오르면 옥상이에요. 그림을 바람에 날려 보낼 수도 있어요.', a: '옥상으로 가기', go: () => goRoom(ROOMS[0]) },
+    { k: 'roof', t: '옥상에 올라가 보기', s: '복도 끝 계단을 오르면 옥상이에요. 전광판의 오늘의 주제를 보고 앉아서 그려 봐요.', a: '옥상으로 가기', go: () => goRoom(ROOMS[0]) },
     { k: 'talk', t: '레오나 친구에게 말 걸기', s: '아래 입력창에 쓰고 Enter를 눌러요.', a: '입력창으로 가기', go: () => { const i = $('mp-chat-in'); if (i) i.focus(); } },
   ];
   const qs = (() => { const v = store.get('mp-quest'); return v && typeof v === 'object' ? { done: v.done || {}, hide: !!v.hide } : { done: {}, hide: narrow() }; })();
